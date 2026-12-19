@@ -156,7 +156,7 @@ function buildScenery() {
     const y = groundY(x, z); WORLD.veins.push({ x, y, z }); scatterAddT('crystal', x, y - 0.2, z, rnd() * TAU, 1.6, [0.5, 1.1, 1.3], 0.7);
     for (let k = 0; k < 5; k++) { const a = k / 5 * TAU, cx = x + Math.cos(a) * 6, cz = z + Math.sin(a) * 6; scatterAddT('crystal', cx, groundY(cx, cz) - 0.2, cz, rnd() * TAU, srr(0.5, 0.8), [0.5, 1.1, 1.3], 0.7); } colAdd(x, z, 2.2); }
   // linh thảo
-  const herbKinds = { c: ['linhchi', 'nhansam'], e: ['hoalien', 'linhchi'], s: ['nhansam', 'trucdiep'], w: ['huyetsam', 'linhchi'], n: ['tuyetlien', 'nhansam'] };
+  const herbKinds = { c: ['linhchi', 'nhansam'], e: ['hoalien', 'linhchi'], s: ['nhansam', 'trucdiep'], w: ['huyetsam', 'linhchi', 'amhuong'], n: ['tuyetlien', 'nhansam', 'thienlong'] };
   for (let k = 0, t = 0; k < 170 && t < 4000; t++) { const x = srr(-HALF + 60, HALF - 60), z = srr(-HALF + 60, HALF - 60); if (!okGround(x, z, 160)) continue; if (groundN(x, z)[1] < 0.75) continue;
     const r = Math.hypot(x, z); WORLD.herbs.push({ x, z, y: groundY(x, z), kind: pick2(herbKinds[mainBiome(x, z)]), lv: zoneLv(x, z), t: 0 }); k++; }
   // rương báu ở nơi khó tới: đỉnh cao, góc khuất

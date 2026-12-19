@@ -1,0 +1,17 @@
+{
+  "name": "linh-son-tu-tien",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Linh Sơn Tu Tiên: game 3D tu tiên chạy trong trình duyệt (WebGL2, tự viết, không thư viện)",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node build.js && node test/smoke.js && node test/func.js && node test/sects.js && node test/content.js",
+    "test:smoke": "node test/smoke.js",
+    "test:func": "node test/func.js",
+    "test:sects": "node test/sects.js",
+    "test:content": "node test/content.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

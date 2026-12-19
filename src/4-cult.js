@@ -38,6 +38,7 @@ const SKILLS = [
 const ITEMS = {
   hoixuan: { n: 'Hồi Xuân Đan', icon: '❤', price: 15, desc: 'Hồi 50% máu.', key: '5' },
   hoilinh: { n: 'Hồi Linh Đan', icon: '💧', price: 15, desc: 'Hồi 60% linh lực.', key: '6' },
+  daihoi: { n: 'Đại Hồi Đan', icon: '💖', price: 40, desc: 'Hồi toàn bộ máu.' },
   tukhi: { n: 'Tụ Khí Đan', icon: '🟡', price: 60, desc: 'Tăng ngay 30% tu vi của tầng hiện tại.' },
   trucco: { n: 'Trúc Cơ Đan', icon: '🟢', price: 260, desc: 'Đột phá lên Trúc Cơ: +30% tỉ lệ thành công.' },
   phacanh: { n: 'Phá Cảnh Đan', icon: '🟣', price: 700, desc: 'Đột phá mọi cảnh giới: +20% tỉ lệ, lôi kiếp nhẹ đi 30%.' }
@@ -46,5 +47,6 @@ const itemPrice = (id, t) => Math.round(ITEMS[id].price * (1 + t * 0.3));
 const HERBS = {
   linhchi: { n: 'Linh Chi', col: [0.85, 0.2, 0.15], tv: 0.12 }, nhansam: { n: 'Nhân Sâm', col: [0.95, 0.8, 0.5], tv: 0.15 },
   hoalien: { n: 'Hỏa Liên', col: [1.0, 0.45, 0.1], tv: 0.2 }, trucdiep: { n: 'Trúc Diệp Thảo', col: [0.5, 1.0, 0.4], tv: 0.14 },
-  huyetsam: { n: 'Huyết Sâm', col: [0.8, 0.05, 0.2], tv: 0.2 }, tuyetlien: { n: 'Tuyết Liên', col: [0.85, 0.95, 1.0], tv: 0.25 }
+  huyetsam: { n: 'Huyết Sâm', col: [0.8, 0.05, 0.2], tv: 0.2 }, tuyetlien: { n: 'Tuyết Liên', col: [0.85, 0.95, 1.0], tv: 0.25 },
+  thienlong: { n: 'Thiên Long Thảo', col: [0.4, 0.95, 1.0], tv: 0.3 }, amhuong: { n: 'Ám Hương Hoa', col: [0.6, 0.3, 0.9], tv: 0.22 }
 };

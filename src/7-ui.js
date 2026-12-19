@@ -236,12 +236,12 @@ function toggleMap() { G.map = !G.map; $('mapwrap').style.display = G.map ? 'fle
 function panel(title, html) { G.panel = true; $('ptitle').textContent = title; $('pbody').innerHTML = html; $('panel').style.display = 'block'; unlock(); }
 function closePanel() { G.panel = false; $('panel').style.display = 'none'; }
 function shopPanel() {
-  const rows = Object.entries(ITEMS).map(([k, it]) => { const pr = itemPrice(k, P.tier); return '<tr><td>' + it.icon + ' <b>' + it.n + '</b><br><small>' + it.desc + '</small></td><td>có ' + P.items[k] + '</td><td><button onclick="buy(\'' + k + '\')"' + (P.stones < pr ? ' disabled' : '') + '>Mua ' + pr + ' 💎</button></td></tr>'; }).join('');
+  const rows = Object.entries(ITEMS).map(([k, it]) => { const pr = itemPrice(k, P.tier); return '<tr><td>' + it.icon + ' <b>' + it.n + '</b><br><small>' + it.desc + '</small></td><td>có ' + (P.items[k] || 0) + '</td><td><button onclick="buy(\'' + k + '\')"' + (P.stones < pr ? ' disabled' : '') + '>Mua ' + pr + ' 💎</button></td></tr>'; }).join('');
   panel('Đan Các', '<p>"Đan dược tốt, giá phải chăng." — Bạn có <b>' + P.stones + '</b> linh thạch.</p><table class="tb">' + rows + '</table>');
 }
-function buy(k) { const pr = itemPrice(k, P.tier); if (P.stones < pr) return; P.stones -= pr; P.items[k]++; sfx('coin'); shopPanel(); save(); }
+function buy(k) { const pr = itemPrice(k, P.tier); if (P.stones < pr) return; P.stones -= pr; P.items[k] = (P.items[k] || 0) + 1; sfx('coin'); shopPanel(); save(); }
 function bagPanel() {
-  const rows = Object.entries(ITEMS).map(([k, it]) => '<tr><td>' + it.icon + ' <b>' + it.n + '</b><br><small>' + it.desc + '</small></td><td>×' + P.items[k] + '</td><td>' + (P.items[k] && (k === 'hoixuan' || k === 'hoilinh' || k === 'tukhi') ? '<button onclick="useItem(\'' + k + '\');bagPanel()">Dùng</button>' : '') + '</td></tr>').join('');
+  const rows = Object.entries(ITEMS).map(([k, it]) => '<tr><td>' + it.icon + ' <b>' + it.n + '</b><br><small>' + it.desc + '</small></td><td>×' + (P.items[k] || 0) + '</td><td>' + (P.items[k] && (k === 'hoixuan' || k === 'hoilinh' || k === 'daihoi' || k === 'tukhi') ? '<button onclick="useItem(\'' + k + '\');bagPanel()">Dùng</button>' : '') + '</td></tr>').join('');
   const st = pStats();
   panel('Túi đồ', '<p><b>' + tierName(P.tier) + '</b> · Công ' + Math.round(st.atk) + ' · Thủ ' + Math.round(st.def) + ' · 💎 ' + P.stones + '</p><table class="tb">' + rows + '</table><p>Địa danh đã khám phá: ' + Object.keys(P.disc).length + '/' + WORLD.pois.length + ' · Rương đã mở: ' + P.chests.length + '/' + WORLD.chests.length + '</p>');
 }

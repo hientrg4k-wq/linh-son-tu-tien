@@ -24,7 +24,7 @@ const BOSSES = [{ k: 'b_ho', x: 760, z: 160 }, { k: 'b_hung', x: -120, z: 780 },
 const G = { t: 0, mons: [], proj: [], fx: [], drops: [], npcs: [], dmgs: [], paused: false, started: false, spawnT: 0, kiep: null };
 const P = {
   x: 0, y: 16, z: 70, a: Math.PI, vy: 0, ground: true, hp: 120, mp: 60, tier: 0, tuvi: 0, stones: 30,
-  items: { hoixuan: 3, hoilinh: 2, tukhi: 0, trucco: 0, phacanh: 0 }, cd: {}, atkT: 0, combo: 0, comboT: 0, shield: 0, med: false, dead: 0,
+  items: { hoixuan: 3, hoilinh: 2, daihoi: 0, tukhi: 0, trucco: 0, phacanh: 0 }, cd: {}, atkT: 0, combo: 0, comboT: 0, shield: 0, med: false, dead: 0,
   anim: { clip: 'idle', t: 0 }, kills: {}, quest: null, disc: {}, chests: [], herbT: {}, bossT: {}, hintStep: 0, speed: 0, hitFlash: 0
 };
 const pStats = () => sectPerk(statsAt(P.tier));
@@ -304,6 +304,7 @@ function useItem(id) {
   const st = pStats(); P.items[id]--; sfx('pick');
   if (id === 'hoixuan') P.hp = Math.min(st.hp, P.hp + st.hp * 0.5);
   if (id === 'hoilinh') P.mp = Math.min(st.mp, P.mp + st.mp * 0.6);
+  if (id === 'daihoi') P.hp = st.hp;
   if (id === 'tukhi') gainTuvi(Math.round(tuviNeed(P.tier) * 0.3), P.x, P.y + 2, P.z);
   if (id === 'trucco' || id === 'phacanh') { P.items[id]++; toast(ITEMS[id].n + ' tự dùng khi đột phá (phím B).'); }
 }

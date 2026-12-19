@@ -755,7 +755,7 @@ function buildScenery() {
     const y = groundY(x, z); WORLD.veins.push({ x, y, z }); scatterAddT('crystal', x, y - 0.2, z, rnd() * TAU, 1.6, [0.5, 1.1, 1.3], 0.7);
     for (let k = 0; k < 5; k++) { const a = k / 5 * TAU, cx = x + Math.cos(a) * 6, cz = z + Math.sin(a) * 6; scatterAddT('crystal', cx, groundY(cx, cz) - 0.2, cz, rnd() * TAU, srr(0.5, 0.8), [0.5, 1.1, 1.3], 0.7); } colAdd(x, z, 2.2); }
   // linh thảo
-  const herbKinds = { c: ['linhchi', 'nhansam'], e: ['hoalien', 'linhchi'], s: ['nhansam', 'trucdiep'], w: ['huyetsam', 'linhchi'], n: ['tuyetlien', 'nhansam'] };
+  const herbKinds = { c: ['linhchi', 'nhansam'], e: ['hoalien', 'linhchi'], s: ['nhansam', 'trucdiep'], w: ['huyetsam', 'linhchi', 'amhuong'], n: ['tuyetlien', 'nhansam', 'thienlong'] };
   for (let k = 0, t = 0; k < 170 && t < 4000; t++) { const x = srr(-HALF + 60, HALF - 60), z = srr(-HALF + 60, HALF - 60); if (!okGround(x, z, 160)) continue; if (groundN(x, z)[1] < 0.75) continue;
     const r = Math.hypot(x, z); WORLD.herbs.push({ x, z, y: groundY(x, z), kind: pick2(herbKinds[mainBiome(x, z)]), lv: zoneLv(x, z), t: 0 }); k++; }
   // rương báu ở nơi khó tới: đỉnh cao, góc khuất
@@ -840,6 +840,7 @@ const SKILLS = [
 const ITEMS = {
   hoixuan: { n: 'Hồi Xuân Đan', icon: '❤', price: 15, desc: 'Hồi 50% máu.', key: '5' },
   hoilinh: { n: 'Hồi Linh Đan', icon: '💧', price: 15, desc: 'Hồi 60% linh lực.', key: '6' },
+  daihoi: { n: 'Đại Hồi Đan', icon: '💖', price: 40, desc: 'Hồi toàn bộ máu.' },
   tukhi: { n: 'Tụ Khí Đan', icon: '🟡', price: 60, desc: 'Tăng ngay 30% tu vi của tầng hiện tại.' },
   trucco: { n: 'Trúc Cơ Đan', icon: '🟢', price: 260, desc: 'Đột phá lên Trúc Cơ: +30% tỉ lệ thành công.' },
   phacanh: { n: 'Phá Cảnh Đan', icon: '🟣', price: 700, desc: 'Đột phá mọi cảnh giới: +20% tỉ lệ, lôi kiếp nhẹ đi 30%.' }
@@ -848,7 +849,8 @@ const itemPrice = (id, t) => Math.round(ITEMS[id].price * (1 + t * 0.3));
 const HERBS = {
   linhchi: { n: 'Linh Chi', col: [0.85, 0.2, 0.15], tv: 0.12 }, nhansam: { n: 'Nhân Sâm', col: [0.95, 0.8, 0.5], tv: 0.15 },
   hoalien: { n: 'Hỏa Liên', col: [1.0, 0.45, 0.1], tv: 0.2 }, trucdiep: { n: 'Trúc Diệp Thảo', col: [0.5, 1.0, 0.4], tv: 0.14 },
-  huyetsam: { n: 'Huyết Sâm', col: [0.8, 0.05, 0.2], tv: 0.2 }, tuyetlien: { n: 'Tuyết Liên', col: [0.85, 0.95, 1.0], tv: 0.25 }
+  huyetsam: { n: 'Huyết Sâm', col: [0.8, 0.05, 0.2], tv: 0.2 }, tuyetlien: { n: 'Tuyết Liên', col: [0.85, 0.95, 1.0], tv: 0.25 },
+  thienlong: { n: 'Thiên Long Thảo', col: [0.4, 0.95, 1.0], tv: 0.3 }, amhuong: { n: 'Ám Hương Hoa', col: [0.6, 0.3, 0.9], tv: 0.22 }
 };
 
 // SINH TỰ ĐỘNG bởi tools/make-models.py — không sửa tay
@@ -885,7 +887,7 @@ const BOSSES = [{ k: 'b_ho', x: 760, z: 160 }, { k: 'b_hung', x: -120, z: 780 },
 const G = { t: 0, mons: [], proj: [], fx: [], drops: [], npcs: [], dmgs: [], paused: false, started: false, spawnT: 0, kiep: null };
 const P = {
   x: 0, y: 16, z: 70, a: Math.PI, vy: 0, ground: true, hp: 120, mp: 60, tier: 0, tuvi: 0, stones: 30,
-  items: { hoixuan: 3, hoilinh: 2, tukhi: 0, trucco: 0, phacanh: 0 }, cd: {}, atkT: 0, combo: 0, comboT: 0, shield: 0, med: false, dead: 0,
+  items: { hoixuan: 3, hoilinh: 2, daihoi: 0, tukhi: 0, trucco: 0, phacanh: 0 }, cd: {}, atkT: 0, combo: 0, comboT: 0, shield: 0, med: false, dead: 0,
   anim: { clip: 'idle', t: 0 }, kills: {}, quest: null, disc: {}, chests: [], herbT: {}, bossT: {}, hintStep: 0, speed: 0, hitFlash: 0
 };
 const pStats = () => sectPerk(statsAt(P.tier));
@@ -1165,6 +1167,7 @@ function useItem(id) {
   const st = pStats(); P.items[id]--; sfx('pick');
   if (id === 'hoixuan') P.hp = Math.min(st.hp, P.hp + st.hp * 0.5);
   if (id === 'hoilinh') P.mp = Math.min(st.mp, P.mp + st.mp * 0.6);
+  if (id === 'daihoi') P.hp = st.hp;
   if (id === 'tukhi') gainTuvi(Math.round(tuviNeed(P.tier) * 0.3), P.x, P.y + 2, P.z);
   if (id === 'trucco' || id === 'phacanh') { P.items[id]++; toast(ITEMS[id].n + ' tự dùng khi đột phá (phím B).'); }
 }
@@ -1747,12 +1750,12 @@ function toggleMap() { G.map = !G.map; $('mapwrap').style.display = G.map ? 'fle
 function panel(title, html) { G.panel = true; $('ptitle').textContent = title; $('pbody').innerHTML = html; $('panel').style.display = 'block'; unlock(); }
 function closePanel() { G.panel = false; $('panel').style.display = 'none'; }
 function shopPanel() {
-  const rows = Object.entries(ITEMS).map(([k, it]) => { const pr = itemPrice(k, P.tier); return '<tr><td>' + it.icon + ' <b>' + it.n + '</b><br><small>' + it.desc + '</small></td><td>có ' + P.items[k] + '</td><td><button onclick="buy(\'' + k + '\')"' + (P.stones < pr ? ' disabled' : '') + '>Mua ' + pr + ' 💎</button></td></tr>'; }).join('');
+  const rows = Object.entries(ITEMS).map(([k, it]) => { const pr = itemPrice(k, P.tier); return '<tr><td>' + it.icon + ' <b>' + it.n + '</b><br><small>' + it.desc + '</small></td><td>có ' + (P.items[k] || 0) + '</td><td><button onclick="buy(\'' + k + '\')"' + (P.stones < pr ? ' disabled' : '') + '>Mua ' + pr + ' 💎</button></td></tr>'; }).join('');
   panel('Đan Các', '<p>"Đan dược tốt, giá phải chăng." — Bạn có <b>' + P.stones + '</b> linh thạch.</p><table class="tb">' + rows + '</table>');
 }
-function buy(k) { const pr = itemPrice(k, P.tier); if (P.stones < pr) return; P.stones -= pr; P.items[k]++; sfx('coin'); shopPanel(); save(); }
+function buy(k) { const pr = itemPrice(k, P.tier); if (P.stones < pr) return; P.stones -= pr; P.items[k] = (P.items[k] || 0) + 1; sfx('coin'); shopPanel(); save(); }
 function bagPanel() {
-  const rows = Object.entries(ITEMS).map(([k, it]) => '<tr><td>' + it.icon + ' <b>' + it.n + '</b><br><small>' + it.desc + '</small></td><td>×' + P.items[k] + '</td><td>' + (P.items[k] && (k === 'hoixuan' || k === 'hoilinh' || k === 'tukhi') ? '<button onclick="useItem(\'' + k + '\');bagPanel()">Dùng</button>' : '') + '</td></tr>').join('');
+  const rows = Object.entries(ITEMS).map(([k, it]) => '<tr><td>' + it.icon + ' <b>' + it.n + '</b><br><small>' + it.desc + '</small></td><td>×' + (P.items[k] || 0) + '</td><td>' + (P.items[k] && (k === 'hoixuan' || k === 'hoilinh' || k === 'daihoi' || k === 'tukhi') ? '<button onclick="useItem(\'' + k + '\');bagPanel()">Dùng</button>' : '') + '</td></tr>').join('');
   const st = pStats();
   panel('Túi đồ', '<p><b>' + tierName(P.tier) + '</b> · Công ' + Math.round(st.atk) + ' · Thủ ' + Math.round(st.def) + ' · 💎 ' + P.stones + '</p><table class="tb">' + rows + '</table><p>Địa danh đã khám phá: ' + Object.keys(P.disc).length + '/' + WORLD.pois.length + ' · Rương đã mở: ' + P.chests.length + '/' + WORLD.chests.length + '</p>');
 }

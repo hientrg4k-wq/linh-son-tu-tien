@@ -6,6 +6,7 @@ Người dùng là người mới: trả lời tiếng Việt, gọi "anh", ng�
 ## Quy tắc
 - **Không tự vẽ đồ họa bằng code**: mô hình và ảnh lấy từ trang miễn phí (Sketchfab CC-BY/CC0, Poly Haven CC0), ghi công trong `CREDITS`.
   Không dùng nhân vật/thương hiệu của game hay phim có thật.
+- Ghi công mô hình và ảnh nằm trong `CREDITS.md`. Khi thêm tài sản mới thì cập nhật file này cùng với `credit=` trong `tools/make-models.py`.
 - Sửa `src/`, `tools/`, `test/`, tài liệu. `dist/` do `node build.js` tạo (có commit).
 - Đổi phím thì sửa cả `HUONG-DAN.md` và `helpPanel()` trong `src/7-ui.js`.
 - Sau mỗi thay đổi: build, test, commit, push; đăng lên link chơi khi test qua.
@@ -20,7 +21,8 @@ Người dùng là người mới: trả lời tiếng Việt, gọi "anh", ng�
 - `MODEL_YAW` (6-game.js): xoay mô hình cho mặt nhìn hướng đi; kiểm tra bằng `node test/facing.js <thư mục> walk`.
 
 ## Test
-- `node test/smoke.js <thư mục ảnh>`: chạy, chụp ảnh. `node test/func.js`: NPC, cửa hàng, đột phá, lưu. `node test/sects.js <thư mục ảnh>`: tông môn, tán tu, giảng hòa.
+- `npm test`: build rồi chạy smoke, func, sects, content. Có thể chạy riêng: `npm run test:content`, `npm run test:sects`, v.v. Cần lần đầu `npm install` và `npx playwright install chromium`.
+- `node test/smoke.js <thư mục ảnh>`: chạy, chụp ảnh. `node test/func.js`: NPC, cửa hàng, đột phá, lưu. `node test/sects.js <thư mục ảnh>`: tông môn, tán tu, giảng hòa. `node test/content.js`: linh thảo mới, Đại Hồi Đan.
 
 ## Kho GitHub
 - `hientrg4k-wq/linh-son-tu-tien`, nhánh `main`. Đẩy bằng `git -c push.negotiate=true push origin main`.
