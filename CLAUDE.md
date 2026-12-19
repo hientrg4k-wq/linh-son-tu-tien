@@ -20,3 +20,6 @@ Người dùng là người mới: trả lời tiếng Việt, gọi "anh", ng�
 
 ## Test
 - `node test/smoke.js <thư mục ảnh>`: chạy, chụp ảnh. `node test/func.js`: NPC, cửa hàng, đột phá, lưu.
+
+## Link chơi
+- Artifact slug `2f8606a2-e813-443d-8879-3e3d297a43a8`, https://claude.ai/artifact/6sNL3uDXUsCNEYq6VbhkoH — cập nhật bằng publish_files với `dist/index.html` làm `index.html`.
