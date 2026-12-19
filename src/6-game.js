@@ -27,7 +27,7 @@ const P = {
   items: { hoixuan: 3, hoilinh: 2, tukhi: 0, trucco: 0, phacanh: 0 }, cd: {}, atkT: 0, combo: 0, comboT: 0, shield: 0, med: false, dead: 0,
   anim: { clip: 'idle', t: 0 }, kills: {}, quest: null, disc: {}, chests: [], herbT: {}, bossT: {}, hintStep: 0, speed: 0, hitFlash: 0
 };
-const pStats = () => statsAt(P.tier);
+const pStats = () => sectPerk(statsAt(P.tier));
 
 // ---------- hoạt cảnh ----------
 function animSet(A, clip, keep) { if (!clip || A.clip === clip) return; A.clip2 = A.clip; A.t2 = A.t; A.w2 = 1; A.clip = clip; if (!keep) A.t = 0; }
@@ -99,7 +99,7 @@ function monUpdate(m, dt) {
 }
 const inSect = (x, z) => Math.hypot(x, z) < 100;
 function monHurt(m, dmg, crit, from) {
-  if (m.state === 'dead') return;
+  if (m.state === 'dead' || m.ally && (!from || from === P)) return;
   if (m.fac) facOnHurt(m, from || P);
   m.hp -= dmg; m.hit = 0.15; dmgText(m.x, m.y + m.M.h * m.sc + 0.4, dmg, crit ? '#ffd34a' : '#ffffff', crit);
   burst(m.x, m.y + m.M.h * m.sc * 0.5, m.z, 10, [1, 0.8, 0.5], 6, 0.3);
@@ -200,7 +200,7 @@ function attack() {
 function attackTick(dt) {
   if (P.atkT <= 0) return; P.atkT -= dt;
   if (!P.atkHit && P.atkT < 0.32) { P.atkHit = true; const st = pStats(), mult = [1, 1.1, 1.5][P.combo];
-    const hitL = []; for (const m of G.mons) { if (m.state === 'dead') continue; const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz); if (d > 3.4 + m.D.r * m.sc) continue;
+    const hitL = []; for (const m of G.mons) { if (m.state === 'dead' || m.ally) continue; const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz); if (d > 3.4 + m.D.r * m.sc) continue;
       if (d > 1 && Math.abs(wrapA(Math.atan2(dx, dz) - P.a)) > 1.3) continue; hitL.push(m); }
     // người của tông môn thân thiện chỉ bị chém khi không còn kẻ địch nào trong tầm
     const anyFoe = hitL.some(m => !facFriendly(m));
@@ -238,6 +238,7 @@ function projTick(dt) {
       if (p.tgt && p.tgt.state !== 'dead') { p.x = lerp(p.x, p.tgt.x, dt * 4); p.z = lerp(p.z, p.tgt.z, dt * 4); }
       if (p.y <= gy) { dead = true; burst(p.x, gy + 0.3, p.z, 12, [0.7, 0.9, 1], 8, 0.4); for (const m of G.mons) { if (m.state === 'dead' || facFriendly(m)) continue; if (Math.hypot(m.x - p.x, m.z - p.z) < m.D.r * m.sc + 1.5) { const r = dmgCalc(p.dmg, 1, m.def, P.tier, m.lv); monHurt(m, r.d, r.crit); } } sfx('hit', 0.3); } }
     if (p.k === 'fk' && facProj(p, dt)) dead = true;
+    if (p.k === 'xa' && sectProj(p)) dead = true;
     if (p.k === 'lua') { spark({ x: p.x, y: p.y, z: p.z, vx: rr(-1, 1), vy: rr(-1, 1), vz: rr(-1, 1), life: 0.5, size: 0.9, s1: 0.2, r: 0.6, g: 0.85, b: 1 });
       if (!p.done && Math.hypot(P.x - p.x, P.z - p.z) < 2 && Math.abs(P.y + 1 - p.y) < 2.5) { p.done = true; playerHurt(p.dmg, p.lv); dead = true; } }
     if (!dead) L[w++] = p;

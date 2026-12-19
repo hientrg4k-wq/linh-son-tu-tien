@@ -14,7 +14,7 @@ Người dùng là người mới: trả lời tiếng Việt, gọi "anh", ng�
 - `src/1-core.js` toán, nhiễu, ma trận, âm thanh. `src/2-gl.js` shader, bóng, hạt. `src/2b-models.js` nạp mô hình, xương, vẽ.
 - `src/3-world.js` địa hình, biome, cây cỏ, tông môn, linh thảo, rương, địa danh.
 - `src/4-cult.js` cảnh giới, chỉ số, chiêu, đan dược. `src/6-game.js` yêu thú, đánh nhau, đột phá, lôi kiếp, NPC.
-- `src/6b-sects.js` 4 tông môn đối thủ + Tán Tu (FACS, tuần tra, quan hệ `P.rep`, Chấp Sự, nhiệm vụ `P.squest`). Căn cứ ở `SECT_BASES` (3-world.js).
+- `src/6b-sects.js` 4 tông môn đối thủ + Tán Tu (FACS, tuần tra, quan hệ `P.rep`, Chấp Sự, nhiệm vụ `P.squest`, gia nhập `P.sect`: pháp bảo `sectPerk`, chiêu R `castSect`, đồng môn `allyTick`). Căn cứ ở `SECT_BASES` (3-world.js).
 - `src/7-ui.js` máy quay, phím, vẽ khung hình, HUD, bản đồ, lưu game, vòng lặp. `src/page.html` khung trang.
 - `src/5-models.js`, `src/5b-tex.js`: tạo bởi `python3 tools/make-models.py` / `tools/make-textures.py` từ `assets/` (không commit, tải lại từ Sketchfab/Poly Haven).
 - `MODEL_YAW` (6-game.js): xoay mô hình cho mặt nhìn hướng đi; kiểm tra bằng `node test/facing.js <thư mục> walk`.

@@ -14,6 +14,7 @@ Chơi trên máy tính. Bấm vào màn hình để khóa chuột (xoay góc nh�
 | Chuột trái | Chém kiếm (3 nhát liên hoàn) |
 | 1 2 3 4 | Chiêu thức: Kiếm Khí, Hỏa Cầu Thuật, Kim Cang Hộ Thể, Vạn Kiếm Quy Tông (mở dần theo cảnh giới) |
 | 5 / 6 | Hồi Xuân Đan (máu) / Hồi Linh Đan (linh lực) |
+| R | Chiêu riêng của tông môn đã gia nhập |
 | C | Ngồi thiền: hồi máu, linh lực, tăng tu vi (ở linh mạch ×4) |
 | B | Đột phá cảnh giới |
 | E | Nói chuyện, hái linh thảo, mở rương |
@@ -38,3 +39,11 @@ Chơi trên máy tính. Bấm vào màn hình để khóa chuột (xoay góc nh�
 - Không chọc thì họ để yên. Đánh một người thì cả nhóm xông vào. Giết nhiều thì quan hệ xuống "Thù địch", gặp là bị truy sát — đến **Chấp Sự** của tông đó (bấm E) nộp linh thạch để giảng hòa.
 - **Tán Tu** (tu sĩ lang thang): ban ngày tụ ở **Tán Tu Trại** (tây bắc), ban đêm kéo nhau 3–5 người đi gây sự, đánh cả người chơi lẫn tông môn. Hạ được ngươi thì cướp 15% linh thạch.
 - Chấp Sự giao việc diệt Tán Tu: xong về nhận linh thạch, tu vi và thêm quan hệ. Diệt Tán Tu nào cũng được các tông môn quý hơn.
+
+## Gia nhập tông môn
+- Khi quan hệ với một tông môn từ **Hữu hảo** (10) trở lên (diệt Tán Tu giúp họ), nói chuyện với **Chấp Sự** để gia nhập làm đệ tử ký danh. Mỗi lúc chỉ ở được một tông.
+- Được nhận:
+  - **Pháp bảo** tăng chỉ số: Kim Hổ Bào (máu +25%, thủ +10%), Xà Lân Giáp (linh lực +25%, công +8%), Hắc Long Kiếm (công +18%), Ưng Vũ Y (tốc độ +15%, thủ +12%, công +5%).
+  - **Chiêu riêng — phím R**: Hổ Khiếu (gầm đánh xung quanh, hồi máu đồng môn), Độc Xà Tiễn (5 mũi tên độc), Hắc Long Trảm (chém quạt phía trước), Ưng Kích (lao tới kẻ địch).
+  - **2 đồng môn** đi theo đánh cùng (quan hệ từ 70 được 3). Đồng môn ngã thì 1 phút sau có người khác tới; đi xa thì họ tự đuổi kịp.
+- Giết người của tông mình làm quan hệ tụt dưới 10 thì bị trục xuất. Muốn rời thì nói với Chấp Sự.

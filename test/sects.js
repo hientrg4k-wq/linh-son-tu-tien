@@ -21,6 +21,15 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await step('night', () => { G.t = 900 * 0.5; P.x = 200; P.z = 200; P.y = groundY(P.x, P.z); skyTick && skyTick(0.01); for (let i = 0; i < 80; i++) facTick(2); const r = G.mons.filter(m => m.fac === 'tt' && Math.hypot(m.x - P.x, m.z - P.z) < 160); return [SKY.night, r.length, r.filter(m => facHostile(m)).length]; }, 3000);
   await step('kill tt quest', () => { const Q = P.squest; const r = G.mons.filter(m => m.fac === 'tt' && m.state !== 'dead'); for (const m of r.slice(0, 7)) monHurt(m, 1e9, true, P); return [Q, P.rep]; });
   await step('reward', () => { const s = P.stones; const n = G.npcs.find(n => n.fac === (P.squest && P.squest.fac)); if (!n) return 'no'; npcTalk(n); closePanel(); return [s, P.stones, P.squest]; });
+  await step('join', () => { G.t = 100; P.x = 120; P.z = 120; P.y = groundY(P.x, P.z); P.rep.kh = 20; const a0 = pStats().hp; const n = G.npcs.find(n => n.fac === 'kh'); npcTalk(n); const t = document.getElementById('pbody').innerText.includes('Gia nhập'); sectJoin('kh'); return [t, P.sect, a0, pStats().hp, P.rep.kh]; });
+  await step('allies', () => { for (let i = 0; i < 40; i++) allyTick(0.1); FT.allyT = 0; for (let i = 0; i < 3; i++) { allyTick(0.05); FT.allyT = 0; } return G.mons.filter(m => m.ally).map(m => m.nm + ' ' + m.lv + ' ' + facFriendly(m)); }, 2500);
+  await step('ally fights', () => { const w = monMake('soi', P.x + 6, P.z + 6, P.tier, { x: P.x, z: P.z }); w.state = 'chase'; G.target = w; return 'ok'; }, 6000);
+  await pg.screenshot({ path: out + '/sect-ally.png' });
+  await step('ally result', () => G.mons.filter(m => m.ally).map(m => [m.state, m.tgt ? m.tgt.kind : null, Math.round(m.hp)]).concat([G.mons.filter(m => m.kind === 'soi').map(m => m.state)]));
+  await step('skills all', () => { const r = []; for (const id of ['kh', 'lx', 'hl', 'bu']) { P.sect = id; P.mp = 9999; P.cd.sect = 0; G.mons = G.mons.filter(m => m.ally); CAM.yaw = Math.PI / 4; const w = monMake('soi', P.x + 4, P.z + 4, 1, { x: P.x, z: P.z }); const h = w.hp; castSect(); for (let i = 0; i < 30; i++) { projTick(0.033); allyTick(0.2); } r.push(id + ':' + h + '>' + Math.round(w.hp) + (w.poison ? 'P' : '')); } P.sect = 'kh'; return r; });
+  await step('hud R', () => [document.getElementById('sks').style.display, document.getElementById('sksN').textContent]);
+  await step('save sect', () => { save(); P.sect = null; load(); return P.sect; });
+  await step('leave', () => { sectLeave(); return [P.sect, P.rep.kh, G.mons.filter(m => m.ally && !m.gone).length]; });
   await step('map', () => { toggleMap(); }, 800);
   await pg.screenshot({ path: out + '/sect-map.png' });
   await step('save/load', () => { toggleMap(); save(); P.rep.lx = -50; load(); return P.rep; });

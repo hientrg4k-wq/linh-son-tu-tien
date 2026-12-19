@@ -70,7 +70,7 @@ function setLitUniforms(P_) {
 function drawActors(P_, shadow) {
   const hero = modelLoad('hero');
   const list = [];
-  if (!P.dead || P.dead > 2) list.push({ M: hero, A: P.anim, X: actorMat(P.x, P.y - (P.med ? 0.5 : 0), P.z, P.a + MODEL_YAW.hero, 1, P.dead ? 1 : 0).slice(), tint: P.hitFlash > 0 ? [1.6, 0.8, 0.8, 0.3] : P.shield > 0 ? [1.25, 1.15, 0.8, 0.12] : [1, 1, 1, 0], med: P.med });
+  if (!P.dead || P.dead > 2) list.push({ M: hero, A: P.anim, X: actorMat(P.x, P.y - (P.med ? 0.5 : 0), P.z, P.a + MODEL_YAW.hero, 1, P.dead ? 1 : 0).slice(), tint: P.hitFlash > 0 ? [1.6, 0.8, 0.8, 0.3] : P.shield > 0 ? [1.25, 1.15, 0.8, 0.12] : P.sect ? FACS[P.sect].tint.map(v => lerp(1, v, 0.35)).concat(0) : [1, 1, 1, 0], med: P.med });
   for (const n of G.npcs) if (Math.hypot(n.x - P.x, n.z - P.z) < 160) list.push({ M: n.M, A: n.anim, X: actorMat(n.x, n.y, n.z, n.a, 1, 0).slice(), tint: n.tint });
   for (const m of G.mons) { const d = Math.hypot(m.x - P.x, m.z - P.z); if (d > GFX.view * 0.6 || (shadow && d > 90)) continue;
     if (!shadow && d > 30 && !sphereVis(m.x, m.y + 1, m.z, 4 * m.sc)) continue;
@@ -177,6 +177,7 @@ function hud(dt) {
   bar('tvB', P.tuvi, need, 'Tu vi ' + Math.floor(P.tuvi) + ' / ' + need + (isRealmTop(P.tier) && P.tuvi >= need ? '  —  bấm B đột phá' : ''));
   $('stones').textContent = '💎 ' + P.stones + ' linh thạch' + (P.med ? (G.vein ? '   🧘 Thiền ở linh mạch ×4' : '   🧘 Đang thiền') : '');
   SKILLS.forEach((s, i) => { const e = $('sk' + i); e.classList.toggle('lock', P.tier < s.tier); const cd = P.cd[s.id] || 0; e.querySelector('.cd').style.height = (cd / s.cd * 100) + '%'; });
+  { const e = $('sks'), F = P.sect && FACS[P.sect]; e.style.display = F ? '' : 'none'; if (F) { if (e.dataset.s !== P.sect) { e.dataset.s = P.sect; $('sksI').textContent = F.sk.icon; $('sksN').textContent = F.sk.n; } e.querySelector('.cd').style.height = ((P.cd.sect || 0) / F.sk.cd * 100) + '%'; } }
   ['hoixuan', 'hoilinh'].forEach((k, i) => { $('it' + i).querySelector('.c').textContent = P.items[k]; });
   // mục tiêu
   const T = G.target && G.target.state !== 'dead' && Math.hypot(G.target.x - P.x, G.target.z - P.z) < 50 ? G.target : null;
@@ -211,7 +212,7 @@ function drawMini() {
   x.translate(S / 2, S / 2); x.rotate(-(CAM.yaw + Math.PI)); x.translate(-S / 2, -S / 2);
   const img = mapImage(), k = img.width / (2 * HALF); x.drawImage(img, (P.x + HALF) * k - 180 * k, (P.z + HALF) * k - 180 * k, 360 * k, 360 * k, 0, 0, S, S);
   const dot = (wx, wz, col, r) => { const p = w2m(wx, wz, S, P.x, P.z, sc); x.fillStyle = col; x.beginPath(); x.arc(p[0], p[1], r, 0, TAU); x.fill(); };
-  for (const m of G.mons) if (m.state !== 'dead') dot(m.x, m.z, m.fac ? FACS[m.fac].mc : m.boss ? '#ff3b3b' : m.D.passive ? '#e8e8e8' : '#ff9a5a', m.boss ? 4 : 2);
+  for (const m of G.mons) if (m.state !== 'dead') dot(m.x, m.z, m.ally ? '#7dff9a' : m.fac ? FACS[m.fac].mc : m.boss ? '#ff3b3b' : m.D.passive ? '#e8e8e8' : '#ff9a5a', m.boss ? 4 : 2);
   for (const n of G.npcs) dot(n.x, n.z, '#ffe36a', 3);
   WORLD.chests.forEach((c2, i) => { if (!P.chests.includes(i) && Math.hypot(c2.x - P.x, c2.z - P.z) < 180) dot(c2.x, c2.z, '#ffcc33', 3); });
   for (const v of WORLD.veins) dot(v.x, v.z, '#5ff3ff', 3);
@@ -245,16 +246,16 @@ function bagPanel() {
   panel('Túi đồ', '<p><b>' + tierName(P.tier) + '</b> · Công ' + Math.round(st.atk) + ' · Thủ ' + Math.round(st.def) + ' · 💎 ' + P.stones + '</p><table class="tb">' + rows + '</table><p>Địa danh đã khám phá: ' + Object.keys(P.disc).length + '/' + WORLD.pois.length + ' · Rương đã mở: ' + P.chests.length + '/' + WORLD.chests.length + '</p>');
 }
 function helpPanel() {
-  panel('Hướng dẫn', '<table class="tb keys">' + [['W A S D', 'Đi'], ['Shift', 'Chạy nhanh'], ['Space', 'Nhảy'], ['Chuột', 'Xoay góc nhìn (bấm vào màn hình trước)'], ['Cuộn chuột', 'Gần / xa'], ['Chuột trái', 'Chém kiếm (3 nhát liên hoàn)'], ['1 2 3 4', 'Chiêu thức (mở dần theo cảnh giới)'], ['5 / 6', 'Hồi Xuân Đan / Hồi Linh Đan'], ['C', 'Ngồi thiền: hồi máu, linh lực, tăng tu vi'], ['B', 'Đột phá cảnh giới'], ['E', 'Nói chuyện, hái linh thảo, mở rương'], ['M', 'Bản đồ'], ['I', 'Túi đồ'], ['G', 'Đổi mức đồ họa'], ['H', 'Hướng dẫn'], ['Esc', 'Nhả chuột / đóng bảng']].map(r => '<tr><td><kbd>' + r[0] + '</kbd></td><td>' + r[1] + '</td></tr>').join('') + '</table>' +
+  panel('Hướng dẫn', '<table class="tb keys">' + [['W A S D', 'Đi'], ['Shift', 'Chạy nhanh'], ['Space', 'Nhảy'], ['Chuột', 'Xoay góc nhìn (bấm vào màn hình trước)'], ['Cuộn chuột', 'Gần / xa'], ['Chuột trái', 'Chém kiếm (3 nhát liên hoàn)'], ['1 2 3 4', 'Chiêu thức (mở dần theo cảnh giới)'], ['5 / 6', 'Hồi Xuân Đan / Hồi Linh Đan'], ['R', 'Chiêu riêng của tông môn đã gia nhập'], ['C', 'Ngồi thiền: hồi máu, linh lực, tăng tu vi'], ['B', 'Đột phá cảnh giới'], ['E', 'Nói chuyện, hái linh thảo, mở rương'], ['M', 'Bản đồ'], ['I', 'Túi đồ'], ['G', 'Đổi mức đồ họa'], ['H', 'Hướng dẫn'], ['Esc', 'Nhả chuột / đóng bảng']].map(r => '<tr><td><kbd>' + r[0] + '</kbd></td><td>' + r[1] + '</td></tr>').join('') + '</table>' +
     '<p><b>Cách chơi:</b> đánh yêu thú, hái linh thảo, mở rương báu, khám phá địa danh và ngồi thiền ở linh mạch để tích <b>tu vi</b>. Đầy tu vi thì lên tầng. Tầng cuối mỗi cảnh giới phải <b>đột phá</b> (B); từ Kim Đan trở lên phải vượt <b>lôi kiếp</b>. Càng xa tông môn yêu thú càng mạnh; bốn phương có bốn yêu vương.</p>' +
-    '<p><b>Tông môn:</b> bốn phương có bốn tông môn đối thủ (Kim Hổ Tông, Lục Xà Môn, Hắc Long Tông, Bạch Ưng Cốc), mỗi nơi có đệ tử tuần tra và chưởng môn. Không chọc thì họ để yên; đánh họ thì cả nhóm xông vào, giết nhiều sẽ bị truy sát — đến Chấp Sự nộp linh thạch để giảng hòa. Chấp Sự còn giao việc diệt <b>Tán Tu</b>.</p>' +
+    '<p><b>Tông môn:</b> bốn phương có bốn tông môn đối thủ (Kim Hổ Tông, Lục Xà Môn, Hắc Long Tông, Bạch Ưng Cốc), mỗi nơi có đệ tử tuần tra và chưởng môn. Không chọc thì họ để yên; đánh họ thì cả nhóm xông vào, giết nhiều sẽ bị truy sát — đến Chấp Sự nộp linh thạch để giảng hòa. Chấp Sự còn giao việc diệt <b>Tán Tu</b>. Quan hệ từ Hữu hảo (10) thì <b>gia nhập</b> được một tông: nhận pháp bảo tăng chỉ số, chiêu riêng (R) và 2–3 đồng môn đi theo đánh cùng.</p>' +
     '<p><b>Tán Tu:</b> ban ngày tụ ở Tán Tu Trại (tây bắc), ban đêm kéo nhau đi gây sự, đánh cả người chơi lẫn tông môn, hạ được ngươi thì cướp linh thạch.</p>' +
     '<p><small>Mô hình 3D: ' + CREDITS.join(' · ') + '. Ảnh mặt đất: Poly Haven (CC0).</small></p>');
 }
 
 // ---------- lưu ----------
-function save() { try { localStorage.setItem('lst-save', JSON.stringify({ v: 1, x: P.x, z: P.z, tier: P.tier, tuvi: P.tuvi, stones: P.stones, items: P.items, quest: P.quest, disc: P.disc, chests: P.chests, herbT: P.herbT, bossT: P.bossT, kills: P.kills, rep: P.rep, squest: P.squest, t: G.t })); } catch (e) { } }
-function load() { try { const d = JSON.parse(localStorage.getItem('lst-save') || 'null'); if (!d) return false; Object.assign(P, { x: d.x, z: d.z, tier: d.tier, tuvi: d.tuvi, stones: d.stones, items: Object.assign(P.items, d.items), quest: d.quest, disc: d.disc || {}, chests: d.chests || [], herbT: d.herbT || {}, bossT: d.bossT || {}, kills: d.kills || {}, rep: Object.assign(P.rep || {}, d.rep || {}), squest: d.squest || null }); G.t = d.t || 0; P.y = groundY(P.x, P.z); const st = pStats(); P.hp = st.hp; P.mp = st.mp; return true; } catch (e) { return false; } }
+function save() { try { localStorage.setItem('lst-save', JSON.stringify({ v: 1, x: P.x, z: P.z, tier: P.tier, tuvi: P.tuvi, stones: P.stones, items: P.items, quest: P.quest, disc: P.disc, chests: P.chests, herbT: P.herbT, bossT: P.bossT, kills: P.kills, rep: P.rep, squest: P.squest, sect: P.sect || null, t: G.t })); } catch (e) { } }
+function load() { try { const d = JSON.parse(localStorage.getItem('lst-save') || 'null'); if (!d) return false; Object.assign(P, { x: d.x, z: d.z, tier: d.tier, tuvi: d.tuvi, stones: d.stones, items: Object.assign(P.items, d.items), quest: d.quest, disc: d.disc || {}, chests: d.chests || [], herbT: d.herbT || {}, bossT: d.bossT || {}, kills: d.kills || {}, rep: Object.assign(P.rep || {}, d.rep || {}), squest: d.squest || null, sect: d.sect || null }); G.t = d.t || 0; P.y = groundY(P.x, P.z); const st = pStats(); P.hp = st.hp; P.mp = st.mp; return true; } catch (e) { return false; } }
 
 // ---------- nhập liệu ----------
 function lock() { if (!LOCKED && cv.requestPointerLock) { try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (e) { } } }
@@ -273,6 +274,7 @@ addEventListener('keydown', e => {
   if (e.code.startsWith('Digit')) { const n = +e.code.slice(5); if (n >= 1 && n <= 4) castSkill(n - 1); if (n === 5) useItem('hoixuan'); if (n === 6) useItem('hoilinh'); }
   if (e.code === 'KeyC') { P.med = !P.med && !P.dead && P.atkT <= 0; if (P.med) toast(G.vein ? 'Thiền ở linh mạch: tu vi tăng gấp 4.' : 'Ngồi thiền: hồi máu, linh lực, tích tu vi chậm.'); }
   if (e.code === 'KeyB') tryBreakthrough();
+  if (e.code === 'KeyR') castSect();
   if (e.code === 'KeyE') interact();
   if (e.code === 'KeyG') { GFX.lvl = (GFX.lvl + 2) % 3; gfxApply(); toast('Đồ họa: <b>' + GFX_NAMES[GFX.lvl] + '</b>'); }
   if (e.code === 'KeyF' && e.ctrlKey) e.preventDefault();
@@ -285,7 +287,7 @@ let LAST = 0, ERRS = 0, SAVE_T = 0;
 function update(dt) {
   G.t += dt; G.flash = Math.max(0, (G.flash || 0) - dt);
   playerTick(dt); attackTick(dt); meditateTick(dt); kiepTick(dt);
-  spawnTick(dt); facTick(dt); for (const m of G.mons) monUpdate(m, dt); G.mons = G.mons.filter(m => !m.gone);
+  spawnTick(dt); facTick(dt); allyTick(dt); for (const m of G.mons) monUpdate(m, dt); G.mons = G.mons.filter(m => !m.gone);
   for (const n of G.npcs) { animTick(n.anim, n.M, dt); n.a += wrapA(Math.atan2(P.x - n.x, P.z - n.z) - n.a) * Math.min(1, dt * 2) * (Math.hypot(P.x - n.x, P.z - n.z) < 10 ? 1 : 0); }
   projTick(dt); worldTick(dt); partUpdate(dt); camTick(dt);
   if ((SAVE_T += dt) > 15) { SAVE_T = 0; save(); }
