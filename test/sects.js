@@ -1,0 +1,30 @@
+// Kiểm tra tông môn + tán tu. node test/sects.js <thư mục ảnh>
+const { chromium } = require('playwright'); const path = require('path'); const out = process.argv[2] || '/tmp';
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const pg = await b.newPage({ viewport: { width: 960, height: 600 } }); const errs = [];
+  pg.on('pageerror', e => errs.push('PAGEERR ' + e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await pg.goto('file://' + path.join(__dirname, '../dist/index.html'));
+  await pg.waitForFunction(() => document.getElementById('startbtn').style.display === 'inline-block', null, { timeout: 120000 });
+  const step = async (name, fn, wait) => { try { const r = await pg.evaluate(fn); if (wait) await pg.waitForTimeout(wait); console.log('OK ', name, r === undefined ? '' : JSON.stringify(r)); } catch (e) { console.log('ERR', name, e.message.split('\n')[0]); } };
+  await step('start', () => { startGame(false); P.tier = 10; });
+  await step('sect npcs', () => G.npcs.filter(n => n.role === 'sect').map(n => n.name));
+  await step('go Kim Ho', () => { const B = SECT_BASES[0]; P.x = B.x - 40; P.z = B.z + 6; P.y = groundY(P.x, P.z); P.a = Math.PI / 2; CAM.yaw = P.a; G.t = 100; for (let i = 0; i < 4; i++) facTick(2.1); return G.mons.filter(m => m.fac).map(m => m.kind).join(','); }, 2500);
+  await pg.screenshot({ path: out + '/sect-kh.png' });
+  await step('talk', () => { const n = G.npcs.find(n => n.fac === 'kh'); npcTalk(n); const t = document.getElementById('pbody').innerText.slice(0, 160); closePanel(); return [t, P.squest]; });
+  await step('friendly', () => G.mons.filter(m => m.fac === 'kh').every(m => facFriendly(m)));
+  await step('provoke', () => { const m = G.mons.find(m => m.fac === 'kh' && !m.D.master); monHurt(m, 5, false, P); return G.mons.filter(m => m.fac === 'kh' && facHostile(m)).length; }, 1500);
+  await step('kill sect', () => { for (let i = 0; i < 3; i++) { const m = G.mons.find(m => m.fac === 'kh' && !m.D.master && m.state !== 'dead'); if (m) monHurt(m, 1e9, true, P); } return P.rep.kh; });
+  await step('peace', () => { P.stones = 9999; const n = G.npcs.find(n => n.fac === 'kh'); npcTalk(n); const t = document.getElementById('pbody').innerText.slice(0, 120); sectPeace('kh'); closePanel(); return [t, P.rep.kh, P.stones]; });
+  await step('tt camp day', () => { const B = SECT_BASES[4]; P.x = B.x + 30; P.z = B.z + 30; P.y = groundY(P.x, P.z); P.a = Math.atan2(B.x - P.x, B.z - P.z); CAM.yaw = P.a; for (let i = 0; i < 4; i++) facTick(2.1); return G.mons.filter(m => m.fac === 'tt').length; }, 2500);
+  await pg.screenshot({ path: out + '/sect-tt.png' });
+  await step('night', () => { G.t = 900 * 0.5; P.x = 200; P.z = 200; P.y = groundY(P.x, P.z); skyTick && skyTick(0.01); for (let i = 0; i < 80; i++) facTick(2); const r = G.mons.filter(m => m.fac === 'tt' && Math.hypot(m.x - P.x, m.z - P.z) < 160); return [SKY.night, r.length, r.filter(m => facHostile(m)).length]; }, 3000);
+  await step('kill tt quest', () => { const Q = P.squest; const r = G.mons.filter(m => m.fac === 'tt' && m.state !== 'dead'); for (const m of r.slice(0, 7)) monHurt(m, 1e9, true, P); return [Q, P.rep]; });
+  await step('reward', () => { const s = P.stones; const n = G.npcs.find(n => n.fac === (P.squest && P.squest.fac)); if (!n) return 'no'; npcTalk(n); closePanel(); return [s, P.stones, P.squest]; });
+  await step('map', () => { toggleMap(); }, 800);
+  await pg.screenshot({ path: out + '/sect-map.png' });
+  await step('save/load', () => { toggleMap(); save(); P.rep.lx = -50; load(); return P.rep; });
+  await step('run', () => ERRS, 4000);
+  console.log(errs.slice(0, 10).join('\n') || 'no console errors');
+  await b.close();
+})();

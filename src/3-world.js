@@ -2,7 +2,10 @@
 const HALF = 1200, N = 240, CELL = 10, WATER = 2;
 const LAKE = { x: 330, z: 250, r: 150 };
 const RIVER = [[880, -560], [720, -330], [540, -70], [420, 130], [350, 220]];
-const PATHS = [[[0, 110], [0, 260], [30, 420], [0, 600]], [[0, -110], [-20, -300], [0, -520]], [[80, 0], [300, -40], [600, 0]], [[-80, 0], [-300, 30], [-600, 0]]];
+const PATHS = [[[0, 110], [0, 260], [30, 420], [0, 600], [0, 640]], [[0, -110], [-20, -300], [0, -520], [0, -570]], [[80, 0], [300, -40], [600, 0], [630, 0]], [[-80, 0], [-300, 30], [-600, 0], [-630, 0]], [[-60, -80], [-200, -210], [-318, -308]]];
+// đất của các tông môn khác + trại tán tu (san phẳng, không mọc cây)
+const SECT_BASES = [{ id: 'kh', x: 650, z: 0 }, { id: 'lx', x: 0, z: 660 }, { id: 'hl', x: -650, z: 0 }, { id: 'bu', x: 0, z: -590 }, { id: 'tt', x: -330, z: -320 }];
+function nearBase(x, z, r) { for (const b of SECT_BASES) if (Math.hypot(x - b.x, z - b.z) < r) return b; return null; }
 const BIOMES = [
   { id: 'e', name: 'Phong Diệp Cốc', a: 0, col: [0.55, 0.5, 0.22] },
   { id: 's', name: 'Trúc Lâm', a: Math.PI / 2, col: [0.3, 0.55, 0.24] },
@@ -21,6 +24,11 @@ function biomeW(x, z) {
 }
 function mainBiome(x, z) { const w = biomeW(x, z); let best = 'c', bv = w.c; for (const b of BIOMES) if (w[b.id] > bv) { bv = w[b.id]; best = b.id; } return best; }
 function hRaw(x, z) {
+  let h = hBase(x, z);
+  for (const B of SECT_BASES) { const d = Math.hypot(x - B.x, z - B.z); if (d > 100) continue; if (B.h0 == null) B.h0 = clamp(hBase(B.x, B.z), WATER + 8, 120); h = lerp(h, B.h0, 1 - sstep(48, 100, d)); }
+  return h;
+}
+function hBase(x, z) {
   const r = Math.hypot(x, z), b = biomeW(x, z);
   let h = 12 + fbm(x * 0.0035, z * 0.0035, 4) * 30 + fbm(x * 0.013, z * 0.013, 3) * 6;
   const mt = sstep(170, 760, r), rg = ridge(x * 0.0024 + 11, z * 0.0024 - 7, 5);
@@ -102,13 +110,13 @@ function scatterAdd(kind, x, y, z, yaw, s, tint, e, sy, pitch) {
   L.push({ x, z, d: instMat(x, y, z, yaw, s, sy || s, t, t, t, e || 0, pitch) });
 }
 function scatterAddT(kind, x, y, z, yaw, s, t, e, pitch) { const L = WORLD.lists[kind] || (WORLD.lists[kind] = []); L.push({ x, z, d: instMat(x, y, z, yaw, s, s, t[0], t[1], t[2], e || 0, pitch) }); }
-function okGround(x, z, minR) { if (!inWorld(x, z)) return false; const r = Math.hypot(x, z); if (r < (minR || 0)) return false; return groundY(x, z) > WATER + 0.8; }
+function okGround(x, z, minR) { if (!inWorld(x, z)) return false; const r = Math.hypot(x, z); if (r < (minR || 0) || nearBase(x, z, 60)) return false; return groundY(x, z) > WATER + 0.8; }
 function buildScenery() {
   srand(2024);
   const step = 9;
   for (let gx = -HALF + 20; gx < HALF - 20; gx += step) for (let gz = -HALF + 20; gz < HALF - 20; gz += step) {
     const x = gx + srr(-4, 4), z = gz + srr(-4, 4), r = Math.hypot(x, z), u = rnd(), u2 = rnd(), u3 = rnd();
-    if (r < 175) continue; const h = groundY(x, z); if (h < WATER + 1) continue;
+    if (r < 175 || nearBase(x, z, 72)) continue; const h = groundY(x, z); if (h < WATER + 1) continue;
     const ny = groundN(x, z)[1], bm = mainBiome(x, z), bw = biomeW(x, z), pd = pathDist(x, z);
     if (pd < 7) continue;
     const dens = fbm(x * 0.006 + 40, z * 0.006, 3) * 0.5 + 0.5 + (bm === 'w' ? 0.15 : bm === 's' ? 0.1 : 0);
@@ -129,7 +137,7 @@ function buildScenery() {
   // cỏ, hoa, nấm (vẽ gần thôi)
   for (let gx = -HALF + 20; gx < HALF - 20; gx += 7) for (let gz = -HALF + 20; gz < HALF - 20; gz += 7) {
     const x = gx + srr(-3, 3), z = gz + srr(-3, 3), u = rnd(), u2 = rnd(); if (u > 0.2) continue;
-    const r = Math.hypot(x, z); if (r < 56) continue; const h = groundY(x, z); if (h < WATER + 0.6 || h > 170) continue; if (groundN(x, z)[1] < 0.8) continue;
+    const r = Math.hypot(x, z); if (r < 56 || nearBase(x, z, 40)) continue; const h = groundY(x, z); if (h < WATER + 0.6 || h > 170) continue; if (groundN(x, z)[1] < 0.8) continue;
     const bm = mainBiome(x, z), kind = u2 < 0.55 ? pick2(['grass0', 'grass1', 'grass2']) : u2 < 0.75 ? pick2(['flower0', 'flower1']) : u2 < 0.88 ? 'fern0' : pick2(['mush0', 'mush1', 'mush2']);
     const tint = bm === 'e' ? [1.25, 0.95, 0.6] : bm === 'w' ? [0.75, 0.7, 0.85] : bm === 'n' ? [1.1, 1.15, 1.2] : [1, 1, 1];
     scatterAddT(kind, x, h - 0.05, z, rnd() * TAU, srr(0.8, 1.4), tint);
@@ -185,7 +193,7 @@ function buildSect() {
 function worldInit() {
   const M = WORLD.meshes;
   M.terrain = buildTerrain();
-  buildScenery(); buildSect();
+  buildScenery(); buildSect(); if (typeof buildRivals === 'function') buildRivals();
   for (const [k, L] of Object.entries(WORLD.lists)) { const m = modelLoad(k); if (!m) { console.warn('thiếu mô hình', k); continue; } meshSetStatic(m, L); WORLD.statics.push(m); m.small = /^(grass|flower|fern|mush)/.test(k); m.sway = /^(oak|sakura|spruce|bamboo|shrub|grass|flower|fern)/.test(k) ? 1 : 0; }
   // mặt nước
   const vao = gl.createVertexArray(); gl.bindVertexArray(vao); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);

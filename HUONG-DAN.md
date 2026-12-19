@@ -32,3 +32,9 @@ Chơi trên máy tính. Bấm vào màn hình để khóa chuột (xoay góc nh�
 - Càng xa tông môn yêu thú càng mạnh. Bốn phương có bốn yêu vương.
 - Trong tông môn: **Trưởng Lão** giao nhiệm vụ, **Đan Sư** bán đan dược, **Thủ Các** giải thích cảnh giới.
 - Game tự lưu vào trình duyệt.
+
+## Tông môn và Tán Tu
+- Bốn phương có bốn tông môn đối thủ: **Kim Hổ Tông** (đông, đánh theo bầy), **Lục Xà Môn** (nam, bắn từ xa), **Hắc Long Tông** (tây, cận chiến), **Bạch Ưng Cốc** (bắc, phục kích lao tới). Mỗi nơi có sơn môn, đệ tử canh cổng, nhóm tuần tra và một chưởng môn.
+- Không chọc thì họ để yên. Đánh một người thì cả nhóm xông vào. Giết nhiều thì quan hệ xuống "Thù địch", gặp là bị truy sát — đến **Chấp Sự** của tông đó (bấm E) nộp linh thạch để giảng hòa.
+- **Tán Tu** (tu sĩ lang thang): ban ngày tụ ở **Tán Tu Trại** (tây bắc), ban đêm kéo nhau 3–5 người đi gây sự, đánh cả người chơi lẫn tông môn. Hạ được ngươi thì cướp 15% linh thạch.
+- Chấp Sự giao việc diệt Tán Tu: xong về nhận linh thạch, tu vi và thêm quan hệ. Diệt Tán Tu nào cũng được các tông môn quý hơn.

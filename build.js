@@ -4,7 +4,7 @@
 // Dùng: node build.js
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SRC = path.join(__dirname, 'src'), DIST = path.join(__dirname, 'dist');
-const ORDER = ['1-core.js', '2-gl.js', '2b-models.js', '3-world.js', '4-cult.js', '5-models.js', '5b-tex.js', '6-game.js', '7-ui.js'];
+const ORDER = ['1-core.js', '2-gl.js', '2b-models.js', '3-world.js', '4-cult.js', '5-models.js', '5b-tex.js', '6-game.js', '6b-sects.js', '7-ui.js'];
 const parts = ORDER.map(f => ({ f, text: fs.readFileSync(path.join(SRC, f), 'utf8') + '\n' }));
 const js = parts.map(p => p.text).join('');
 try { new vm.Script(js, { filename: 'game.js' }); } catch (e) {

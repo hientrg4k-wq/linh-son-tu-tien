@@ -52,7 +52,7 @@ function spawnTick(dt) {
   // vương: hồi sinh sau 5 phút
   for (const B of BOSSES) { if (G.mons.some(m => m.bossK === B.k)) continue; if ((P.bossT[B.k] || 0) > Date.now()) continue; if (Math.hypot(B.x - P.x, B.z - P.z) > 320) continue;
     const m = monMake(B.k, B.x, B.z, Math.max(3, zoneLv(B.x, B.z) + 3)); if (m) m.bossK = B.k; }
-  const normal = G.mons.filter(m => !m.boss).length; if (normal >= want) return;
+  const normal = G.mons.filter(m => !m.boss && !m.fac).length; if (normal >= want) return;
   for (let t = 0; t < 8; t++) {
     const a = rr(0, TAU), d = rr(60, 170), x = P.x + Math.cos(a) * d, z = P.z + Math.sin(a) * d;
     if (!okGround(x, z, 150) || groundN(x, z)[1] < 0.72 || groundY(x, z) > 200) continue;
@@ -63,6 +63,7 @@ function spawnTick(dt) {
   }
 }
 function monUpdate(m, dt) {
+  if (m.fac) return facUpdate(m, dt);
   const D = m.D; m.hit = Math.max(0, m.hit - dt); m.cd -= dt;
   if (m.state === 'dead') { m.dieT += dt; if (!D.die || !m.M.clips[D.die]) m.tip = Math.min(1, m.dieT * 2.5); animTick(m.anim, m.M, dt); if (m.dieT > 3) m.gone = true; return; }
   const dP = Math.hypot(P.x - m.x, P.z - m.z), reach = m.D.r * m.sc + 1.6, aggro = (D.aggro || 0) * (m.boss ? 1 : 1);
@@ -99,22 +100,25 @@ function monUpdate(m, dt) {
 const inSect = (x, z) => Math.hypot(x, z) < 100;
 function monHurt(m, dmg, crit, from) {
   if (m.state === 'dead') return;
+  if (m.fac) facOnHurt(m, from || P);
   m.hp -= dmg; m.hit = 0.15; dmgText(m.x, m.y + m.M.h * m.sc + 0.4, dmg, crit ? '#ffd34a' : '#ffffff', crit);
   burst(m.x, m.y + m.M.h * m.sc * 0.5, m.z, 10, [1, 0.8, 0.5], 6, 0.3);
   if (m.D.passive && m.hp > 0) { if (m.D.atkC && Math.random() < 0.5) m.state = 'chase'; else { m.state = 'flee'; m.t = 4; } }
   else if (m.state !== 'atk') m.state = 'chase';
-  const ka = Math.atan2(m.x - P.x, m.z - P.z); if (!m.boss) { m.x += Math.sin(ka) * 0.5; m.z += Math.cos(ka) * 0.5; }
+  const ks = from && from !== P ? from : P, ka = Math.atan2(m.x - ks.x, m.z - ks.z); if (!m.boss) { m.x += Math.sin(ka) * 0.5; m.z += Math.cos(ka) * 0.5; }
   if (m.D.hurt && m.state !== 'atk' && Math.random() < 0.3) { animSet(m.anim, m.D.hurt); }
   if (m.hp <= 0) monDie(m);
 }
 function monDie(m) {
   m.state = 'dead'; m.hp = 0; m.dieT = 0; sfx('die', 0.6);
   if (m.D.die && m.M.clips[m.D.die]) { animSet(m.anim, m.D.die); m.anim.once = true; }
+  if (m.fac && !facOnDie(m)) { if (G.target === m) G.target = null; return; }
   const gap = m.lv - P.tier, exp = Math.round(22 * Math.pow(1.24, m.lv) * m.D.exp * clamp(1 + gap * 0.15, 0.1, 2.5));
   gainTuvi(exp, m.x, m.y + 1.5, m.z);
   const st = Math.max(1, Math.round((3 + m.lv * 1.5) * (m.boss ? 12 : 1) * rr(0.6, 1.4)));
   G.drops.push({ x: m.x, y: m.y + 0.5, z: m.z, t: 0, stones: st, item: m.boss ? (Math.random() < 0.6 ? 'phacanh' : 'tukhi') : Math.random() < 0.08 ? pick(['hoixuan', 'hoilinh', 'tukhi']) : null });
-  if (m.boss) { P.bossT[m.bossK] = Date.now() + 300000; bigMsg('Đã hạ ' + m.D.n + '!', '#ffcf5a'); }
+  if (m.boss && m.fac) bigMsg('Đã hạ ' + m.D.n + '!', '#ffcf5a');
+  else if (m.boss) { P.bossT[m.bossK] = Date.now() + 300000; bigMsg('Đã hạ ' + m.D.n + '!', '#ffcf5a'); }
   P.kills[m.kind] = (P.kills[m.kind] || 0) + 1;
   if (P.quest && P.quest.kind === m.kind && P.quest.n < P.quest.need) { P.quest.n++; if (P.quest.n >= P.quest.need) toast('Nhiệm vụ xong! Về gặp Trưởng Lão nhận thưởng.'); }
   if (G.target === m) G.target = null;
@@ -184,7 +188,7 @@ function lightning(x, y, z) {
 // ---------- đánh, chiêu thức ----------
 function nearestEnemy(range, cone) {
   let best = null, bd = 1e9; const fx = Math.sin(CAM.yaw), fz = Math.cos(CAM.yaw);
-  for (const m of G.mons) { if (m.state === 'dead') continue; const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz) - m.D.r * m.sc; if (d > range) continue; if (cone && d > 2 && (dx * fx + dz * fz) / Math.hypot(dx, dz) < cone) continue; if (d < bd) { bd = d; best = m; } }
+  for (const m of G.mons) { if (m.state === 'dead' || facFriendly(m)) continue; const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz) - m.D.r * m.sc; if (d > range) continue; if (cone && d > 2 && (dx * fx + dz * fz) / Math.hypot(dx, dz) < cone) continue; if (d < bd) { bd = d; best = m; } }
   return best;
 }
 function attack() {
@@ -196,9 +200,11 @@ function attack() {
 function attackTick(dt) {
   if (P.atkT <= 0) return; P.atkT -= dt;
   if (!P.atkHit && P.atkT < 0.32) { P.atkHit = true; const st = pStats(), mult = [1, 1.1, 1.5][P.combo];
-    for (const m of G.mons) { if (m.state === 'dead') continue; const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz); if (d > 3.4 + m.D.r * m.sc) continue;
-      if (d > 1 && Math.abs(wrapA(Math.atan2(dx, dz) - P.a)) > 1.3) continue;
-      const r = dmgCalc(st.atk, mult, m.def, P.tier, m.lv); monHurt(m, r.d, r.crit); sfx('hit', 0.6); G.target = m; }
+    const hitL = []; for (const m of G.mons) { if (m.state === 'dead') continue; const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz); if (d > 3.4 + m.D.r * m.sc) continue;
+      if (d > 1 && Math.abs(wrapA(Math.atan2(dx, dz) - P.a)) > 1.3) continue; hitL.push(m); }
+    // người của tông môn thân thiện chỉ bị chém khi không còn kẻ địch nào trong tầm
+    const anyFoe = hitL.some(m => !facFriendly(m));
+    for (const m of hitL) { if (anyFoe && facFriendly(m)) continue; const r = dmgCalc(st.atk, mult, m.def, P.tier, m.lv); monHurt(m, r.d, r.crit); sfx('hit', 0.6); G.target = m; }
     const fx = Math.sin(P.a), fz = Math.cos(P.a);
     for (let k = 0; k < 14; k++) { const a = P.a + (k / 13 - 0.5) * 2.2, r = 2.2; spark({ x: P.x + Math.sin(a) * r, y: P.y + 1.1 + (k / 13 - 0.5) * (P.combo === 1 ? 1 : -0.3), z: P.z + Math.cos(a) * r, vx: fx * 2, vy: 0, vz: fz * 2, life: 0.25, size: 0.35, r: 0.75, g: 0.9, b: 1 }); }
   }
@@ -213,7 +219,7 @@ function castSkill(i) {
   if (S.id === 'kiemkhi') { G.proj.push({ k: 'kiem', x: P.x + fx, y: P.y + 1.2, z: P.z + fz, vx: fx * 34, vz: fz * 34, vy: e ? clamp((e.y + 0.8 - P.y - 1.2) / Math.max(1, Math.hypot(e.x - P.x, e.z - P.z)) * 34, -10, 10) : 0, a, life: 1.1, dmg: st.atk * S.mult, hits: new Set() }); sfx('qi'); animSet(P.anim, 'attack'); P.anim.t = 1.25; P.atkT = 0.35; P.atkHit = true; }
   if (S.id === 'hoacau') { G.proj.push({ k: 'hoa', x: P.x + fx, y: P.y + 1.4, z: P.z + fz, vx: fx * 24, vz: fz * 24, vy: e ? clamp((e.y + 0.6 - P.y - 1.4) / Math.max(1, Math.hypot(e.x - P.x, e.z - P.z)) * 24, -8, 8) + 2 : 2, life: 1.6, dmg: st.atk * S.mult, grav: 4 }); sfx('fire'); }
   if (S.id === 'hothe') { P.shield = 8; sfx('shield'); toast('Kim Cang Hộ Thể: giảm 60% sát thương trong 8 giây.'); }
-  if (S.id === 'vankiem') { let n = 0; for (const m of G.mons) { if (m.state === 'dead' || Math.hypot(m.x - P.x, m.z - P.z) > 20) continue; for (let k = 0; k < 3; k++) G.proj.push({ k: 'roi', x: m.x + rr(-1, 1), y: m.y + 22 + k * 5, z: m.z + rr(-1, 1), vx: 0, vz: 0, vy: -45, life: 1.5, dmg: st.atk * S.mult, tgt: m, a: rr(0, TAU) }); n++; }
+  if (S.id === 'vankiem') { let n = 0; for (const m of G.mons) { if (m.state === 'dead' || facFriendly(m) || Math.hypot(m.x - P.x, m.z - P.z) > 20) continue; for (let k = 0; k < 3; k++) G.proj.push({ k: 'roi', x: m.x + rr(-1, 1), y: m.y + 22 + k * 5, z: m.z + rr(-1, 1), vx: 0, vz: 0, vy: -45, life: 1.5, dmg: st.atk * S.mult, tgt: m, a: rr(0, TAU) }); n++; }
     for (let k = 0; k < 10; k++) { const a2 = rr(0, TAU), d = rr(4, 16); G.proj.push({ k: 'roi', x: P.x + Math.cos(a2) * d, y: P.y + 25 + rr(0, 8), z: P.z + Math.sin(a2) * d, vx: 0, vz: 0, vy: -45, life: 1.5, dmg: st.atk * S.mult, a: rr(0, TAU) }); }
     sfx('qi', 1); bigMsg('Vạn Kiếm Quy Tông!', '#bfe8ff'); }
 }
@@ -223,14 +229,15 @@ function projTick(dt) {
     p.life -= dt; if (p.grav) p.vy -= p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
     let dead = p.life <= 0;
     if (p.k === 'kiem') { spark({ x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, life: 0.35, size: 0.5, r: 0.5, g: 0.85, b: 1 });
-      for (const m of G.mons) { if (m.state === 'dead' || p.hits.has(m)) continue; if (Math.hypot(m.x - p.x, m.z - p.z) < m.D.r * m.sc + 1 && Math.abs(m.y + m.M.h * m.sc * 0.5 - p.y) < m.M.h * m.sc * 0.6 + 1) { p.hits.add(m); const r = dmgCalc(p.dmg, 1, m.def, P.tier, m.lv); monHurt(m, r.d, r.crit); G.target = m; } } }
+      for (const m of G.mons) { if (m.state === 'dead' || p.hits.has(m) || facFriendly(m)) continue; if (Math.hypot(m.x - p.x, m.z - p.z) < m.D.r * m.sc + 1 && Math.abs(m.y + m.M.h * m.sc * 0.5 - p.y) < m.M.h * m.sc * 0.6 + 1) { p.hits.add(m); const r = dmgCalc(p.dmg, 1, m.def, P.tier, m.lv); monHurt(m, r.d, r.crit); G.target = m; } } }
     if (p.k === 'hoa') { for (let k = 0; k < 3; k++) spark({ x: p.x + rr(-0.2, 0.2), y: p.y + rr(-0.2, 0.2), z: p.z + rr(-0.2, 0.2), vx: rr(-1, 1), vy: rr(0, 2), vz: rr(-1, 1), life: 0.5, size: rr(0.4, 0.8), s1: 0.1, r: 1, g: rr(0.35, 0.6), b: 0.1 });
-      let boom = dead || p.y < groundY(p.x, p.z) + 0.3; for (const m of G.mons) if (m.state !== 'dead' && Math.hypot(m.x - p.x, m.z - p.z) < m.D.r * m.sc + 0.8 && Math.abs(m.y + 0.8 - p.y) < 2.5) boom = true;
-      if (boom) { dead = true; sfx('boom', 0.7); burst(p.x, p.y, p.z, 70, [1, 0.5, 0.15], 14, 0.8); for (const m of G.mons) { if (m.state === 'dead') continue; const d = Math.hypot(m.x - p.x, m.z - p.z); if (d < 6 + m.D.r * m.sc) { const r = dmgCalc(p.dmg, d < 2 ? 1 : 0.7, m.def, P.tier, m.lv); monHurt(m, r.d, r.crit); G.target = m; } } } }
+      let boom = dead || p.y < groundY(p.x, p.z) + 0.3; for (const m of G.mons) if (m.state !== 'dead' && !facFriendly(m) && Math.hypot(m.x - p.x, m.z - p.z) < m.D.r * m.sc + 0.8 && Math.abs(m.y + 0.8 - p.y) < 2.5) boom = true;
+      if (boom) { dead = true; sfx('boom', 0.7); burst(p.x, p.y, p.z, 70, [1, 0.5, 0.15], 14, 0.8); for (const m of G.mons) { if (m.state === 'dead' || facFriendly(m)) continue; const d = Math.hypot(m.x - p.x, m.z - p.z); if (d < 6 + m.D.r * m.sc) { const r = dmgCalc(p.dmg, d < 2 ? 1 : 0.7, m.def, P.tier, m.lv); monHurt(m, r.d, r.crit); G.target = m; } } } }
     if (p.k === 'roi') { spark({ x: p.x, y: p.y + 1, z: p.z, vx: 0, vy: 0, vz: 0, life: 0.25, size: 0.45, r: 0.7, g: 0.9, b: 1 });
       const gy = p.tgt && p.tgt.state !== 'dead' ? p.tgt.y + 0.6 : groundY(p.x, p.z);
       if (p.tgt && p.tgt.state !== 'dead') { p.x = lerp(p.x, p.tgt.x, dt * 4); p.z = lerp(p.z, p.tgt.z, dt * 4); }
-      if (p.y <= gy) { dead = true; burst(p.x, gy + 0.3, p.z, 12, [0.7, 0.9, 1], 8, 0.4); for (const m of G.mons) { if (m.state === 'dead') continue; if (Math.hypot(m.x - p.x, m.z - p.z) < m.D.r * m.sc + 1.5) { const r = dmgCalc(p.dmg, 1, m.def, P.tier, m.lv); monHurt(m, r.d, r.crit); } } sfx('hit', 0.3); } }
+      if (p.y <= gy) { dead = true; burst(p.x, gy + 0.3, p.z, 12, [0.7, 0.9, 1], 8, 0.4); for (const m of G.mons) { if (m.state === 'dead' || facFriendly(m)) continue; if (Math.hypot(m.x - p.x, m.z - p.z) < m.D.r * m.sc + 1.5) { const r = dmgCalc(p.dmg, 1, m.def, P.tier, m.lv); monHurt(m, r.d, r.crit); } } sfx('hit', 0.3); } }
+    if (p.k === 'fk' && facProj(p, dt)) dead = true;
     if (p.k === 'lua') { spark({ x: p.x, y: p.y, z: p.z, vx: rr(-1, 1), vy: rr(-1, 1), vz: rr(-1, 1), life: 0.5, size: 0.9, s1: 0.2, r: 0.6, g: 0.85, b: 1 });
       if (!p.done && Math.hypot(P.x - p.x, P.z - p.z) < 2 && Math.abs(P.y + 1 - p.y) < 2.5) { p.done = true; playerHurt(p.dmg, p.lv); dead = true; } }
     if (!dead) L[w++] = p;
@@ -282,6 +289,7 @@ function npcTalk(n) {
     save(); return;
   }
   if (n.role === 'alch') { shopPanel(); return; }
+  if (n.role === 'sect') { sectTalk(n); return; }
   if (n.role === 'lib') { panel('Tàng Kinh Các', '<p>"Cảnh giới tu tiên:"</p><p>' + REALMS.map((r, i) => '<b>' + r.n + '</b>' + (r.kiep ? ' (lôi kiếp ' + r.kiep + ' đạo)' : '')).join(' → ') + '</p><p>Chiêu thức:<br>' + SKILLS.map(s => s.icon + ' <b>' + s.name + '</b> — mở ở ' + tierName(s.tier) + ': ' + s.desc).join('<br>') + '</p><p>Mẹo: ngồi thiền (C) ở <b>linh mạch</b> (pha lê phát sáng) tu luyện nhanh gấp 4. Linh thảo, rương báu và địa danh mới đều cho tu vi.</p>'); }
 }
 function meditateTick(dt) {
