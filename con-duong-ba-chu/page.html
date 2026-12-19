@@ -1,0 +1,81 @@
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#f3ecd8;user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#fog{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 34%,rgba(0,0,0,.85) 100%)}
+#deadMask{position:fixed;inset:0;pointer-events:none;background:rgba(40,0,0,.55);opacity:0;transition:opacity .4s}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}
+#fade.on{opacity:1}
+#hudwrap{display:none}
+#stat{position:fixed;left:16px;top:14px;width:300px;padding:10px 12px;background:linear-gradient(rgba(20,14,8,.72),rgba(20,14,8,.45));border:1px solid rgba(230,200,140,.35);border-radius:10px;font-size:13px}
+#realm{font-size:20px;font-weight:700;letter-spacing:.5px;color:#ffe2a0;text-shadow:0 0 8px rgba(0,0,0,.8)}
+.bar{position:relative;height:16px;background:rgba(0,0,0,.55);border:1px solid rgba(255,235,190,.35);border-radius:9px;overflow:hidden;margin:6px 0 4px}
+.bar>div{position:absolute;inset:0;width:100%;border-radius:9px;background:linear-gradient(#e2584c,#9b1f1a);transition:width .15s}
+.bar>span{position:absolute;inset:0;font-size:11px;line-height:16px;text-align:center;text-shadow:0 1px 2px #000}
+#pts{font-size:12px;opacity:.9;margin-top:4px}
+#scan{font-size:12px;opacity:.85;margin-top:2px}
+#quest{position:fixed;right:16px;top:14px;width:300px;padding:10px 12px;font-size:13px;background:rgba(20,14,8,.6);border:1px solid rgba(230,200,140,.3);border-radius:10px;line-height:1.45}
+#region{color:#d9b26a;font-weight:600}
+#goal{margin-top:4px}
+#cnt{margin-top:4px;opacity:.75;font-size:12px}
+#hint{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);padding:6px 16px;background:rgba(0,0,0,.65);border-radius:16px;font-size:14px;display:none}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);max-width:560px;padding:8px 16px;background:rgba(20,14,8,.8);border:1px solid rgba(230,200,140,.4);border-radius:10px;font-size:14px;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
+#big{position:fixed;left:0;right:0;top:30%;text-align:center;font-size:44px;font-weight:800;letter-spacing:2px;text-shadow:0 0 18px rgba(255,190,80,.8),0 2px 4px #000;opacity:0;transition:opacity .5s;pointer-events:none}
+#dlg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(640px,92vw);padding:14px 18px;background:linear-gradient(#2a1d10,#160f08);border:2px solid #b08a4a;border-radius:12px;box-shadow:0 0 30px #000;display:none;font-size:15px;line-height:1.5}
+#dlgName{font-weight:700;color:#ffe2a0;margin-bottom:6px;font-size:16px}
+#dlgClose{position:absolute;right:12px;top:8px;cursor:pointer;font-size:18px;color:#d9b26a}
+.dmg{position:fixed;transform:translate(-50%,-50%);font-weight:800;font-size:18px;text-shadow:0 2px 3px #000;pointer-events:none;animation:up .9s ease-out forwards}
+@keyframes up{to{transform:translate(-50%,-140%);opacity:0}}
+#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,92vw);max-height:80vh;overflow:auto;padding:16px 20px;background:linear-gradient(#2a1d10,#160f08);border:2px solid #b08a4a;border-radius:12px;box-shadow:0 0 40px #000;display:none;z-index:5}
+#ptitle{font-size:22px;font-weight:700;color:#ffe2a0;margin-bottom:8px}
+#pclose{position:absolute;right:12px;top:10px;cursor:pointer;font-size:20px}
+.tb{width:100%;border-collapse:collapse;font-size:14px}.tb td{padding:6px;border-bottom:1px solid rgba(255,230,170,.15)}
+button{background:linear-gradient(#c8954a,#8a5a20);color:#fff;border:1px solid #e8c27a;border-radius:8px;padding:6px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+kbd{background:#3a2a18;border:1px solid #8a6a3a;border-radius:4px;padding:1px 6px}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(rgba(20,14,8,.35),rgba(0,0,0,.85));z-index:6}
+#menu h1{font-size:56px;margin:0;color:#ffe2a0;letter-spacing:4px;text-shadow:0 0 30px rgba(255,180,60,.6),0 3px 6px #000;text-align:center}
+#menu p{opacity:.85;margin:8px 0 22px}
+#menu button{font-size:20px;padding:10px 26px;margin:6px;display:none}
+#help{position:fixed;left:0;right:0;bottom:8px;text-align:center;font-size:12px;opacity:.6;pointer-events:none}
+#wm{position:fixed;inset:0;background:rgba(5,5,10,.95);display:none;z-index:4;overflow:auto;color:#f2ead8;font-family:Georgia,serif}
+#wm.open{display:flex;flex-direction:column;align-items:center}
+#wm-inner{display:flex;gap:14px;padding:14px;flex-wrap:wrap;justify-content:center;width:100%;max-width:1200px}
+#wm-map{position:relative;flex:1 1 520px;min-width:300px;align-self:flex-start}
+#wm-map img{width:100%;display:block;border:1px solid #2a2530;border-radius:4px}
+.pin{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:2px solid #d9b26a;background:rgba(20,16,10,.85);color:#d9b26a;font:bold 13px Georgia,serif;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pin:hover{background:#d9b26a;color:#111}
+#wm-side{flex:0 1 380px;min-width:280px;background:#12101a;border:1px solid #2a2530;border-radius:6px;padding:14px;font-size:13px;line-height:1.5;max-height:80vh;overflow:auto}
+#wm-side h2{margin:0 0 4px;font-size:17px;color:#d9b26a;font-weight:normal}
+#wm-side h3{margin:10px 0 4px;font-size:12px;color:#d9b26a;text-transform:uppercase;letter-spacing:1px}
+#wm-side ul{margin:0;padding-left:18px}
+#wm-side li{margin-bottom:3px}
+#wm-side a{color:#f2ead8}
+#wm-side .sub{color:#a79c8a;font-size:12px}
+#wm-side .go{display:inline-block;margin-top:8px;color:#111;background:#d9b26a;padding:4px 10px;border-radius:3px;text-decoration:none}
+#wm-close{margin:10px;background:none;color:#d9b26a;border:1px solid #d9b26a;padding:4px 12px;cursor:pointer;font-family:inherit}
+</style>
+<canvas id="cv"></canvas>
+<div id="fog"></div>
+<div id="deadMask"></div>
+<div id="fade"></div>
+<div id="hudwrap">
+  <div id="stat"><div id="realm"></div><div class="bar"><div id="hpFill"></div><span id="hpText"></span></div><div id="pts"></div><div id="scan"></div></div>
+  <div id="quest"><div id="region"></div><div id="goal"></div><div id="cnt"></div></div>
+  <div id="hint"></div>
+  <div id="dlg"><span id="dlgClose">✕</span><div id="dlgName"></div><div id="dlgLine"></div></div>
+</div>
+<div id="toast"></div><div id="big"></div>
+<div id="help">W A S D di chuyển · Chuột trái / J đánh · Space quét · E tương tác · M bản đồ · H hướng dẫn</div>
+<div id="panel"><span id="pclose" onclick="closePanel()">✕</span><div id="ptitle"></div><div id="pbody"></div></div>
+<div id="wm">
+  <div id="wm-inner">
+    <div id="wm-map"><img src="data:image/jpeg;base64,__MAP_B64__" alt="Bản đồ Việt Long Tinh"></div>
+    <div id="wm-side"></div>
+  </div>
+  <button id="wm-close">Đóng (M)</button>
+</div>
+<div id="menu"><h1>CON ĐƯỜNG BÁ CHỦ</h1><p>Mù đôi mắt · Bá Chủ Hệ Thống · Khám phá các chương</p><div id="loadmsg">Đang tải...</div>
+  <div><button id="startbtn" onclick="startGame()">Bắt đầu</button><button id="newbtn" onclick="if(confirm('Xóa tiến trình và chơi lại từ đầu?'))resetGame()">Chơi lại từ đầu</button></div>
+  <p style="font-size:12px;opacity:.6">Chơi trên máy tính · Bản thử 3D · Map 2–3 là khung thiết kế</p></div>
+<script>
+/*GAME*/
+</script>

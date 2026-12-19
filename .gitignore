@@ -1,3 +1,6 @@
 # tài sản tải về (lớn) — tạo lại bằng tools/make-models.py, tools/make-textures.py
 assets/
 node_modules/
+
+# ảnh bản đồ của Con Đường Bá Chủ (commit cùng repo)
+!con-duong-ba-chu/assets/
