@@ -1,0 +1,22 @@
+# Linh Sơn Tu Tiên (tu-tien-3d)
+
+Game 3D tu tiên một file HTML, WebGL2 tự viết, không thư viện. Chủ đề: tu tiên, mạo hiểm, khám phá, cày cấp.
+Người dùng là người mới: trả lời tiếng Việt, gọi "anh", ngắn gọn. Chữ trong game bằng tiếng Việt.
+
+## Quy tắc
+- **Không tự vẽ đồ họa bằng code**: mô hình và ảnh lấy từ trang miễn phí (Sketchfab CC-BY/CC0, Poly Haven CC0), ghi công trong `CREDITS`.
+  Không dùng nhân vật/thương hiệu của game hay phim có thật.
+- Sửa `src/`, `tools/`, `test/`, tài liệu. `dist/` do `node build.js` tạo (có commit).
+- Đổi phím thì sửa cả `HUONG-DAN.md` và `helpPanel()` trong `src/7-ui.js`.
+- Sau mỗi thay đổi: build, test, commit, push; đăng lên link chơi khi test qua.
+
+## Cấu trúc
+- `src/1-core.js` toán, nhiễu, ma trận, âm thanh. `src/2-gl.js` shader, bóng, hạt. `src/2b-models.js` nạp mô hình, xương, vẽ.
+- `src/3-world.js` địa hình, biome, cây cỏ, tông môn, linh thảo, rương, địa danh.
+- `src/4-cult.js` cảnh giới, chỉ số, chiêu, đan dược. `src/6-game.js` yêu thú, đánh nhau, đột phá, lôi kiếp, NPC.
+- `src/7-ui.js` máy quay, phím, vẽ khung hình, HUD, bản đồ, lưu game, vòng lặp. `src/page.html` khung trang.
+- `src/5-models.js`, `src/5b-tex.js`: tạo bởi `python3 tools/make-models.py` / `tools/make-textures.py` từ `assets/` (không commit, tải lại từ Sketchfab/Poly Haven).
+- `MODEL_YAW` (6-game.js): xoay mô hình cho mặt nhìn hướng đi; kiểm tra bằng `node test/facing.js <thư mục> walk`.
+
+## Test
+- `node test/smoke.js <thư mục ảnh>`: chạy, chụp ảnh. `node test/func.js`: NPC, cửa hàng, đột phá, lưu.

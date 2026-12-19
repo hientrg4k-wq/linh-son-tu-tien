@@ -1,0 +1,3 @@
+# tài sản tải về (lớn) — tạo lại bằng tools/make-models.py, tools/make-textures.py
+assets/
+node_modules/

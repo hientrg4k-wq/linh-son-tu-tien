@@ -1,0 +1,63 @@
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#f3ecd8;user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.bar{position:relative;height:16px;background:rgba(0,0,0,.55);border:1px solid rgba(255,235,190,.35);border-radius:9px;overflow:hidden;margin:4px 0}
+.bar>div{position:absolute;inset:0;width:0;border-radius:9px;transition:width .15s}
+.bar>span{position:absolute;inset:0;font-size:11px;line-height:16px;text-align:center;text-shadow:0 1px 2px #000}
+#hpB>div{background:linear-gradient(#e2584c,#9b1f1a)} #mpB>div{background:linear-gradient(#5aa8ff,#1f4fae)} #tvB>div{background:linear-gradient(#ffe08a,#c58b1c)} #tB>div{background:linear-gradient(#ff7f5c,#a3261a)}
+#hudwrap{display:none}
+#stat{position:fixed;left:16px;top:14px;width:300px;padding:10px 12px;background:linear-gradient(rgba(20,14,8,.7),rgba(20,14,8,.45));border:1px solid rgba(230,200,140,.35);border-radius:10px}
+#realm{font-size:20px;font-weight:700;letter-spacing:.5px;text-shadow:0 0 8px rgba(0,0,0,.8)}
+#stones{font-size:13px;margin-top:4px;opacity:.9}
+#mini{position:fixed;right:16px;top:14px;width:190px;height:190px;border-radius:50%;border:3px solid rgba(230,200,140,.6);box-shadow:0 0 12px #000}
+#quest{position:fixed;right:16px;top:220px;width:200px;padding:8px 10px;font-size:13px;background:rgba(20,14,8,.55);border-radius:8px;border:1px solid rgba(230,200,140,.3)}
+#skills{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px}
+.sk{position:relative;width:58px;height:58px;border-radius:10px;background:rgba(25,18,10,.75);border:2px solid rgba(230,200,140,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;overflow:hidden}
+.sk small{font-size:9px;text-align:center;line-height:10px}
+.sk b{position:absolute;left:4px;top:2px;font-size:11px;color:#ffe9a8}
+.sk .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65)}
+.sk .c{position:absolute;right:4px;bottom:2px;font-size:12px;font-weight:700}
+.sk.lock{opacity:.35;filter:grayscale(1)}
+#target{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:340px;text-align:center;display:none}
+#tname{font-weight:700;text-shadow:0 1px 3px #000}
+#hint{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);padding:6px 14px;background:rgba(0,0,0,.6);border-radius:16px;font-size:14px;display:none}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);max-width:560px;padding:8px 16px;background:rgba(20,14,8,.78);border:1px solid rgba(230,200,140,.4);border-radius:10px;font-size:14px;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
+#big{position:fixed;left:0;right:0;top:32%;text-align:center;font-size:46px;font-weight:800;letter-spacing:2px;text-shadow:0 0 18px rgba(255,190,80,.8),0 2px 4px #000;opacity:0;transition:opacity .5s;pointer-events:none}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen}
+.dmg{position:fixed;transform:translate(-50%,-50%);font-weight:800;text-shadow:0 2px 3px #000;pointer-events:none;display:none}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.6)}
+#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,92vw);max-height:80vh;overflow:auto;padding:16px 20px;background:linear-gradient(#2a1d10,#160f08);border:2px solid #b08a4a;border-radius:12px;box-shadow:0 0 40px #000;display:none}
+#ptitle{font-size:22px;font-weight:700;color:#ffe2a0;margin-bottom:8px}
+#pclose{position:absolute;right:12px;top:10px;cursor:pointer;font-size:20px}
+.tb{width:100%;border-collapse:collapse;font-size:14px}.tb td{padding:6px;border-bottom:1px solid rgba(255,230,170,.15)}
+button{background:linear-gradient(#c8954a,#8a5a20);color:#fff;border:1px solid #e8c27a;border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+kbd{background:#3a2a18;border:1px solid #8a6a3a;border-radius:4px;padding:1px 6px}
+#mapwrap{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center}
+#bigmap{border:3px solid #b08a4a;border-radius:8px}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(rgba(20,14,8,.35),rgba(0,0,0,.85))}
+#menu h1{font-size:64px;margin:0;color:#ffe2a0;letter-spacing:6px;text-shadow:0 0 30px rgba(255,180,60,.6),0 3px 6px #000}
+#menu p{opacity:.85;margin:8px 0 22px}
+#menu button{font-size:20px;padding:10px 26px;margin:6px;display:none}
+</style>
+<canvas id="cv"></canvas>
+<div id="flash"></div>
+<div id="hudwrap">
+  <div id="stat"><div id="realm"></div><div class="bar" id="hpB"><div></div><span></span></div><div class="bar" id="mpB"><div></div><span></span></div><div class="bar" id="tvB"><div></div><span></span></div><div id="stones"></div></div>
+  <canvas id="mini" width="190" height="190"></canvas>
+  <div id="quest"></div>
+  <div id="target"><div id="tname"></div><div class="bar" id="tB"><div></div><span></span></div></div>
+  <div id="skills"></div>
+  <div id="hint"></div><div id="cross"></div>
+</div>
+<div id="toast"></div><div id="big"></div>
+<div id="panel"><span id="pclose" onclick="closePanel()">✕</span><div id="ptitle"></div><div id="pbody"></div></div>
+<div id="mapwrap" onclick="toggleMap()"><canvas id="bigmap"></canvas></div>
+<div id="menu"><h1>LINH SƠN TU TIÊN</h1><p>Tu luyện · Mạo hiểm · Khám phá</p><div id="loadmsg">Đang tải...</div>
+  <div><button id="startbtn" onclick="startGame(false)">Bắt đầu</button><button id="newbtn" onclick="if(confirm('Xóa tiến trình và chơi lại từ đầu?'))startGame(true)">Chơi lại từ đầu</button></div>
+  <p style="font-size:12px;opacity:.6">Chơi trên máy tính · bấm H trong game để xem phím</p></div>
+<script>
+/*GAME*/
+(function(){const s=document.getElementById('skills');let h='';SKILLS.forEach((k,i)=>{h+='<div class="sk" id="sk'+i+'"><b>'+(i+1)+'</b>'+k.icon+'<small>'+k.name+'</small><div class="cd"></div></div>';});
+h+='<div class="sk" id="it0"><b>5</b>'+ITEMS.hoixuan.icon+'<small>Hồi Xuân</small><span class="c"></span></div><div class="sk" id="it1"><b>6</b>'+ITEMS.hoilinh.icon+'<small>Hồi Linh</small><span class="c"></span></div>';s.innerHTML=h;})();
+</script>

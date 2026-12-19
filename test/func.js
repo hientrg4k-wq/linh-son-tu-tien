@@ -1,0 +1,35 @@
+// Kiểm tra chức năng: NPC, cửa hàng, bản đồ, đột phá, lôi kiếp, lưu/tải. node test/func.js
+const { chromium } = require('playwright'); const path = require('path');
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const pg = await b.newPage({ viewport: { width: 800, height: 500 } }); const errs = [];
+  pg.on('pageerror', e => errs.push('PAGEERR ' + e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await pg.goto('file://' + path.join(__dirname, '../dist/index.html'));
+  await pg.waitForFunction(() => document.getElementById('startbtn').style.display === 'inline-block', null, { timeout: 120000 });
+  const step = async (name, fn, wait) => { try { const r = await pg.evaluate(fn); if (wait) await pg.waitForTimeout(wait); console.log('OK ', name, r === undefined ? '' : JSON.stringify(r)); } catch (e) { console.log('ERR', name, e.message.split('\n')[0]); } };
+  await step('start', () => { startGame(false); });
+  await step('npcs', () => G.npcs.map(n => n.name + '@' + Math.round(n.x) + ',' + Math.round(n.z)));
+  await step('elder quest', () => { const n = G.npcs[0]; P.x = n.x; P.z = n.z + 2; npcTalk(n); const t = document.getElementById('pbody').innerText.slice(0, 80); closePanel(); return [t, P.quest]; });
+  await step('kill for quest', () => { const Q = P.quest; if (!Q) return 'no quest'; for (let i = 0; i < Q.need; i++) { const m = monMake(Q.kind, P.x + 3, P.z + 3, 0, { x: P.x, z: P.z }); G.mons.push(m); monHurt(m, 1e9, true); } return [P.quest.n, P.quest.need]; }, 300);
+  await step('elder reward', () => { const s = P.stones; npcTalk(G.npcs[0]); closePanel(); return [s, P.stones, P.quest]; });
+  await step('shop', () => { const n = G.npcs.find(n => /alch|Đan/i.test(n.role + n.name)); npcTalk(n); const html = document.getElementById('pbody').innerHTML.length; const before = P.items.hoixuan; buy('hoixuan'); const r = [html, before, P.items.hoixuan, P.stones]; closePanel(); return r; });
+  await step('lib', () => { const n = G.npcs[2]; npcTalk(n); const t = document.getElementById('pbody').innerText.slice(0, 60); closePanel(); return t; });
+  await step('map', () => { toggleMap(); const ok = document.getElementById('mapwrap').style.display; toggleMap(); return ok; });
+  await step('help+bag', () => { helpPanel(); closePanel(); bagPanel(); closePanel(); });
+  await step('levels', () => { gainTuvi(1e4); return [P.tier, tierName(P.tier), P.tuvi]; }, 200);
+  await step('break to Truc Co', () => { P.tier = 8; P.tuvi = tuviNeed(8); P.items.trucco = 3; let n = 0; while (P.tier === 8 && n++ < 10) { P.tuvi = tuviNeed(8); P.items.trucco = 3; tryBreakthrough(); } return [P.tier, tierName(P.tier), n]; });
+  await step('break to Kim Dan (kiep)', () => { P.tier = 12; P.tuvi = tuviNeed(12); P.items.phacanh = 2; let n = 0; while (!G.kiep && P.tier === 12 && n++ < 20) { P.tuvi = tuviNeed(12); tryBreakthrough(); } return [P.tier, !!G.kiep, G.kiep && G.kiep.left]; }, 200);
+  await pg.waitForTimeout(15000);
+  await step('after kiep', () => [P.tier, tierName(P.tier), !!G.kiep, P.dead, Math.round(P.hp)]);
+  await step('skills', () => { P.mp = 9999; const r = []; for (let i = 0; i < 4; i++) { P.cd = {}; castSkill(i); r.push(G.proj.length); } P.shield = 0; return r; }, 1500);
+  await step('items', () => { P.hp = 1; useItem('hoixuan'); useItem('hoilinh'); return Math.round(P.hp); });
+  await step('meditate', () => { P.med = true; const t = P.tuvi; meditateTick(5); return [t, P.tuvi]; });
+  await step('die+respawn', () => { playerHurt(1e9, null); return P.dead; }, 4000);
+  await step('respawned', () => [P.dead, Math.round(P.x), Math.round(P.z), Math.round(P.hp)]);
+  await step('save/load', () => { save(); const t = P.tier; P.tier = 0; load(); return [t, P.tier]; });
+  await step('boss', () => { const B = BOSSES[0]; P.x = B.x + 20; P.z = B.z + 20; P.y = groundY(P.x, P.z); for (let i = 0; i < 30; i++) spawnTick(1); const bs = G.mons.filter(m => m.boss); return bs.map(m => m.D.n + ' ' + tierName(m.lv)); }, 1500);
+  await step('chest/herb', () => { const c = WORLD.chests[0]; P.x = c.x; P.z = c.z; worldTick(0.1); const k1 = G.near && G.near.k; interact(); const h = WORLD.herbs[0]; P.x = h.x; P.z = h.z; worldTick(0.1); const k2 = G.near && G.near.k; interact(); return [k1, k2, P.chests.length]; });
+  await step('errors so far', () => ERRS);
+  console.log(errs.slice(0, 10).join('\n') || 'no console errors');
+  await b.close();
+})();
